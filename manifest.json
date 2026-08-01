@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Amazon 图片找相似",
+  "description": "右键网页图片，直接使用 Amazon StyleSnap 搜索相似商品。",
+  "version": "1.0.0",
+  "permissions": [
+    "contextMenus"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

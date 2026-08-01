@@ -28,6 +28,8 @@ Chrome Web Store 和 Microsoft Edge Add-ons 均上传：
 
 源文件位于 `store-assets/source/`，需要修改文字或布局时应重新导出 PNG，不要直接在最终 PNG 上反复压缩。
 
+`store-assets/raw-runtime/` 保存了 Chrome 中实际加载 `3.0.3` 后的运行验证截图。已验证网页图片、框选截图、剪贴板图片三条搜图路径；这些原始截图仅用于审核和校验，不替代上方经过商店尺寸排版的展示素材。
+
 ## 三、商店基本信息
 
 - 名称：`图片找同款 for Amazon`
@@ -102,6 +104,7 @@ Chrome Web Store 和 Microsoft Edge Add-ons 均上传：
 - [ ] 商店包通过控制台校验
 - [ ] 名称和描述与 `manifest.json` 一致
 - [ ] 三张功能截图清晰且没有第三方品牌误导
+- [x] 已在 Chrome 中实际加载 `3.0.3` 并验证三条搜图路径
 - [ ] 小型宣传图尺寸为 440×280
 - [ ] 隐私政策网址无需登录即可访问
 - [ ] 隐私披露明确说明图片会传输给 Amazon

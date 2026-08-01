@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "图片找同款 for Amazon",
   "description": "右键搜索任意网页图片，也可框选截图或读取剪贴板图片，通过 Amazon StyleSnap 查找相似商品。",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -22,6 +22,29 @@
   ],
   "background": {
     "service_worker": "background.js"
+  },
+  "commands": {
+    "search-page-image": {
+      "suggested_key": {
+        "default": "Alt+Shift+1",
+        "mac": "Alt+Shift+1"
+      },
+      "description": "选择网页图片并搜索相似商品"
+    },
+    "capture-search": {
+      "suggested_key": {
+        "default": "Alt+Shift+2",
+        "mac": "Alt+Shift+2"
+      },
+      "description": "框选截图并搜索相似商品"
+    },
+    "clipboard-search": {
+      "suggested_key": {
+        "default": "Alt+Shift+3",
+        "mac": "Alt+Shift+3"
+      },
+      "description": "读取剪贴板图片并搜索相似商品"
+    }
   },
   "content_scripts": [
     {

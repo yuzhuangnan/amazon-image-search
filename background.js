@@ -1,6 +1,6 @@
-const MENU_IMAGE = "amazon-search-image-url";
-const MENU_CAPTURE = "amazon-search-capture";
-const MENU_CLIPBOARD = "amazon-search-clipboard";
+const MENU_IMAGE = "amazon-search-image";
+const MENU_CAPTURE = "amazon-capture-search";
+const MENU_CLIPBOARD = "amazon-clipboard-search";
 const STYLESNAP_URL = "https://www.amazon.com/stylesnap";
 const UPLOAD_HASH = "#amazon-image-search-upload=";
 const MAX_IMAGE_SIDE = 2500;
@@ -31,18 +31,27 @@ chrome.runtime.onStartup.addListener(createContextMenus);
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === MENU_IMAGE) {
     await searchAnyImage(info, tab);
-    return;
-  }
-
-  if (info.menuItemId === MENU_CAPTURE) {
+  } else if (info.menuItemId === MENU_CAPTURE) {
     await startCapture(tab);
-    return;
-  }
-
-  if (info.menuItemId === MENU_CLIPBOARD) {
-    chrome.tabs.create({ url: chrome.runtime.getURL("clipboard.html") });
+  } else if (info.menuItemId === MENU_CLIPBOARD) {
+    openClipboardReader();
   }
 });
+
+// Commands is part of Manifest V3 Chromium, but guard the event object so an
+// older or restricted Edge build cannot prevent the service worker starting.
+if (chrome.commands?.onCommand?.addListener) {
+  chrome.commands.onCommand.addListener(async (command) => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (command === "search-page-image") await startImagePicker(tab);
+    if (command === "capture-search") await startCapture(tab);
+    if (command === "clipboard-search") openClipboardReader();
+  });
+}
+
+function openClipboardReader() {
+  chrome.tabs.create({ url: chrome.runtime.getURL("clipboard.html") });
+}
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "CAPTURE_SELECTION") {
@@ -61,7 +70,66 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .catch((error) => sendResponse({ ok: false, error: error.message }));
     return true;
   }
+
+  if (message?.type === "SMART_FALLBACK") {
+    runSmartFallback(message.fallback)
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => {
+        openErrorPage(error.message || "无法继续搜图。");
+        sendResponse({ ok: false, error: error.message });
+      });
+    return true;
+  }
+
+  if (message?.type === "PICKED_IMAGE") {
+    captureRectAndSearch(message.rect, message.viewport, sender.tab, "shortcut-image")
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => {
+        openErrorPage(error.message || "图片处理失败。");
+        sendResponse({ ok: false, error: error.message });
+      });
+    return true;
+  }
+
+  if (message?.type === "START_CAPTURE") {
+    startCapture(sender.tab)
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
 });
+
+async function startImagePicker(tab) {
+  if (!tab?.id || !/^https?:/i.test(tab.url || "")) {
+    openErrorPage("这个页面不允许选择图片，请在普通网页中使用。");
+    return;
+  }
+  try {
+    await chrome.scripting.insertCSS({
+      target: { tabId: tab.id },
+      files: ["image-picker.css"]
+    });
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ["image-picker.js"]
+    });
+  } catch {
+    openErrorPage("无法在这个页面选择图片。浏览器设置页和扩展页不允许运行此功能。");
+  }
+}
+
+async function runSmartFallback(fallback = {}) {
+  if (!fallback.tabId) throw new Error("原网页已经关闭，请重新右键搜索。");
+  const tab = await chrome.tabs.get(fallback.tabId);
+  if (fallback.srcUrl) {
+    await searchAnyImage({
+      srcUrl: fallback.srcUrl,
+      frameId: fallback.frameId
+    }, tab);
+    return;
+  }
+  await startCapture(tab);
+}
 
 async function searchAnyImage(info, tab) {
   const imageUrl = info.srcUrl || "";

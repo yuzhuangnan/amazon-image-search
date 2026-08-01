@@ -1,13 +1,6 @@
 const message = document.getElementById("message");
 const retry = document.getElementById("retry");
 const spinner = document.querySelector(".spinner");
-const params = new URLSearchParams(location.search);
-let fallback = null;
-try {
-  fallback = JSON.parse(params.get("fallback") || "null");
-} catch {
-  fallback = null;
-}
 
 retry.addEventListener("click", readClipboardImage);
 readClipboardImage();
@@ -29,7 +22,9 @@ async function readClipboardImage() {
       }
     }
 
-    if (!imageBlob) return runFallback();
+    if (!imageBlob) {
+      throw new Error("剪贴板里没有图片。请先复制一张图片或截屏。");
+    }
 
     const dataUrl = await blobToDataUrl(imageBlob);
     const response = await chrome.runtime.sendMessage({
@@ -42,27 +37,11 @@ async function readClipboardImage() {
       throw new Error(response?.error || "图片处理失败。");
     }
   } catch (error) {
-    if (fallback && (error?.name === "NotFoundError" ||
-        /没有图片|not found/i.test(error?.message || ""))) {
-      return runFallback();
-    }
     spinner.hidden = true;
     message.textContent =
       error.message || "无法读取剪贴板，请允许浏览器读取剪贴板后重试。";
     retry.hidden = false;
   }
-}
-
-async function runFallback() {
-  message.textContent = fallback?.srcUrl
-    ? "剪贴板没有图片，正在搜索右键图片…"
-    : "剪贴板没有图片，正在启动截图工具…";
-  const response = await chrome.runtime.sendMessage({
-    type: "SMART_FALLBACK",
-    fallback
-  });
-  if (!response?.ok) throw new Error(response?.error || "无法继续搜图。");
-  window.close();
 }
 
 function blobToDataUrl(blob) {

@@ -1,21 +1,25 @@
-const MENU_SMART = "amazon-smart-image-search";
+const MENU_IMAGE = "amazon-search-image-url";
+const MENU_CAPTURE = "amazon-search-capture";
+const MENU_CLIPBOARD = "amazon-search-clipboard";
 const STYLESNAP_URL = "https://www.amazon.com/stylesnap";
 const UPLOAD_HASH = "#amazon-image-search-upload=";
 const MAX_IMAGE_SIDE = 2500;
-const DEFAULT_SETTINGS = { contextMenuEnabled: true };
 
-async function getSettings() {
-  const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
-  return { ...DEFAULT_SETTINGS, ...stored };
-}
-
-async function createContextMenus() {
-  const settings = await getSettings();
+function createContextMenus() {
   chrome.contextMenus.removeAll(() => {
-    if (!settings.contextMenuEnabled) return;
     chrome.contextMenus.create({
-      id: MENU_SMART,
-      title: "智能搜图（优先剪贴板，否则截图）",
+      id: MENU_IMAGE,
+      title: "在 Amazon 找相似商品",
+      contexts: ["image"]
+    });
+    chrome.contextMenus.create({
+      id: MENU_CAPTURE,
+      title: "截图并在 Amazon 找相似",
+      contexts: ["all"]
+    });
+    chrome.contextMenus.create({
+      id: MENU_CLIPBOARD,
+      title: "读取剪贴板图片并在 Amazon 找相似",
       contexts: ["all"]
     });
   });
@@ -24,65 +28,21 @@ async function createContextMenus() {
 chrome.runtime.onInstalled.addListener(createContextMenus);
 chrome.runtime.onStartup.addListener(createContextMenus);
 
-// contextMenus.onShown / refresh are unavailable in some Chromium builds.
-// Treat dynamic titles as an enhancement so the service worker still starts.
-if (chrome.contextMenus?.onShown?.addListener) {
-  chrome.contextMenus.onShown.addListener((info) => {
-    const onImage = info.contexts?.includes("image");
-    chrome.contextMenus.update(MENU_SMART, {
-      title: onImage
-        ? "智能搜图（优先剪贴板，其次此图片）"
-        : "智能搜图（优先剪贴板，否则截图）"
-    }, () => {
-      if (chrome.runtime.lastError) return;
-      chrome.contextMenus.refresh?.();
-    });
-  });
-}
-
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId !== MENU_SMART) return;
-  const fallback = {
-    tabId: tab?.id || null,
-    windowId: tab?.windowId || null,
-    tabUrl: tab?.url || "",
-    srcUrl: info.srcUrl || "",
-    frameId: info.frameId ?? 0
-  };
-  const url = chrome.runtime.getURL("clipboard.html") +
-    "?fallback=" + encodeURIComponent(JSON.stringify(fallback));
-  chrome.tabs.create({ url });
+  if (info.menuItemId === MENU_IMAGE) {
+    await searchAnyImage(info, tab);
+    return;
+  }
+
+  if (info.menuItemId === MENU_CAPTURE) {
+    await startCapture(tab);
+    return;
+  }
+
+  if (info.menuItemId === MENU_CLIPBOARD) {
+    chrome.tabs.create({ url: chrome.runtime.getURL("clipboard.html") });
+  }
 });
-
-if (chrome.commands?.onCommand?.addListener) {
-  chrome.commands.onCommand.addListener(async (command) => {
-    if (command !== "smart-image-search") return;
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) {
-      openErrorPage("找不到当前网页，请在普通网页中重试。");
-      return;
-    }
-    openClipboardBridge({
-      tabId: tab.id,
-      windowId: tab.windowId || null,
-      tabUrl: tab.url || "",
-      srcUrl: "",
-      frameId: 0
-    });
-  });
-}
-
-if (chrome.storage?.onChanged?.addListener) {
-  chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === "local" && changes.contextMenuEnabled) createContextMenus();
-  });
-}
-
-function openClipboardBridge(fallback) {
-  const url = chrome.runtime.getURL("clipboard.html") +
-    "?fallback=" + encodeURIComponent(JSON.stringify(fallback));
-  chrome.tabs.create({ url });
-}
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "CAPTURE_SELECTION") {
@@ -101,30 +61,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .catch((error) => sendResponse({ ok: false, error: error.message }));
     return true;
   }
-
-  if (message?.type === "SMART_FALLBACK") {
-    runSmartFallback(message.fallback)
-      .then(() => sendResponse({ ok: true }))
-      .catch((error) => {
-        openErrorPage(error.message || "无法继续搜图。");
-        sendResponse({ ok: false, error: error.message });
-      });
-    return true;
-  }
 });
-
-async function runSmartFallback(fallback = {}) {
-  if (!fallback.tabId) throw new Error("原网页已经关闭，请重新右键搜索。");
-  const tab = await chrome.tabs.get(fallback.tabId);
-  if (fallback.srcUrl) {
-    await searchAnyImage({
-      srcUrl: fallback.srcUrl,
-      frameId: fallback.frameId
-    }, tab);
-    return;
-  }
-  await startCapture(tab);
-}
 
 async function searchAnyImage(info, tab) {
   const imageUrl = info.srcUrl || "";

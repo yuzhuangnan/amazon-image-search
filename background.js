@@ -1,6 +1,4 @@
-const MENU_IMAGE = "amazon-search-image-url";
-const MENU_CAPTURE = "amazon-search-capture";
-const MENU_CLIPBOARD = "amazon-search-clipboard";
+const MENU_SMART = "amazon-smart-image-search";
 const STYLESNAP_URL = "https://www.amazon.com/stylesnap";
 const UPLOAD_HASH = "#amazon-image-search-upload=";
 const MAX_IMAGE_SIDE = 2500;
@@ -8,18 +6,8 @@ const MAX_IMAGE_SIDE = 2500;
 function createContextMenus() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
-      id: MENU_IMAGE,
-      title: "在 Amazon 找相似商品",
-      contexts: ["image"]
-    });
-    chrome.contextMenus.create({
-      id: MENU_CAPTURE,
-      title: "截图并在 Amazon 找相似",
-      contexts: ["all"]
-    });
-    chrome.contextMenus.create({
-      id: MENU_CLIPBOARD,
-      title: "读取剪贴板图片并在 Amazon 找相似",
+      id: MENU_SMART,
+      title: "智能搜图（优先剪贴板，否则截图）",
       contexts: ["all"]
     });
   });
@@ -28,20 +16,27 @@ function createContextMenus() {
 chrome.runtime.onInstalled.addListener(createContextMenus);
 chrome.runtime.onStartup.addListener(createContextMenus);
 
+chrome.contextMenus.onShown.addListener((info) => {
+  const onImage = info.contexts?.includes("image");
+  chrome.contextMenus.update(MENU_SMART, {
+    title: onImage
+      ? "智能搜图（优先剪贴板，其次此图片）"
+      : "智能搜图（优先剪贴板，否则截图）"
+  }, () => chrome.contextMenus.refresh());
+});
+
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId === MENU_IMAGE) {
-    await searchAnyImage(info, tab);
-    return;
-  }
-
-  if (info.menuItemId === MENU_CAPTURE) {
-    await startCapture(tab);
-    return;
-  }
-
-  if (info.menuItemId === MENU_CLIPBOARD) {
-    chrome.tabs.create({ url: chrome.runtime.getURL("clipboard.html") });
-  }
+  if (info.menuItemId !== MENU_SMART) return;
+  const fallback = {
+    tabId: tab?.id || null,
+    windowId: tab?.windowId || null,
+    tabUrl: tab?.url || "",
+    srcUrl: info.srcUrl || "",
+    frameId: info.frameId ?? 0
+  };
+  const url = chrome.runtime.getURL("clipboard.html") +
+    "?fallback=" + encodeURIComponent(JSON.stringify(fallback));
+  chrome.tabs.create({ url });
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -61,7 +56,30 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .catch((error) => sendResponse({ ok: false, error: error.message }));
     return true;
   }
+
+  if (message?.type === "SMART_FALLBACK") {
+    runSmartFallback(message.fallback)
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => {
+        openErrorPage(error.message || "无法继续搜图。");
+        sendResponse({ ok: false, error: error.message });
+      });
+    return true;
+  }
 });
+
+async function runSmartFallback(fallback = {}) {
+  if (!fallback.tabId) throw new Error("原网页已经关闭，请重新右键搜索。");
+  const tab = await chrome.tabs.get(fallback.tabId);
+  if (fallback.srcUrl) {
+    await searchAnyImage({
+      srcUrl: fallback.srcUrl,
+      frameId: fallback.frameId
+    }, tab);
+    return;
+  }
+  await startCapture(tab);
+}
 
 async function searchAnyImage(info, tab) {
   const imageUrl = info.srcUrl || "";

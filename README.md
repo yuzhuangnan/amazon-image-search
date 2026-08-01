@@ -2,7 +2,7 @@
 
 一个适用于桌面版 Chrome 和 Edge 的浏览器扩展。看到商品图片时，可以直接通过右键菜单、框选截图或剪贴板图片，在 Amazon StyleSnap 中查找相似商品，无需先下载图片。
 
-[![Version](https://img.shields.io/badge/version-3.0.3-blue)](https://github.com/yuzhuangnan/amazon-image-search/tags)
+[![Version](https://img.shields.io/badge/version-3.0.3-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > 本扩展不是 Amazon 官方产品，也不受 Amazon 赞助或认可。Amazon 和 StyleSnap 是其各自权利人的商标或服务名称。
@@ -26,13 +26,14 @@
 
 ## 安装
 
-### 下载源码安装
+### 下载发行版安装包
 
-1. 下载仓库的 [源码 ZIP](https://github.com/yuzhuangnan/amazon-image-search/archive/refs/heads/main.zip) 并解压。
-2. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
-3. 开启“开发者模式”。
-4. 点击“加载已解压的扩展程序”。
-5. 选择解压后包含 `manifest.json` 的文件夹。
+1. 从 [GitHub Releases](https://github.com/yuzhuangnan/amazon-image-search/releases/latest) 下载 `amazon-image-search-v3.0.3-stable.zip`，也可以使用[直接下载链接](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.0.3/amazon-image-search-v3.0.3-stable.zip)。
+2. 解压安装包。
+3. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
+4. 开启“开发者模式”。
+5. 点击“加载已解压的扩展程序”。
+6. 选择解压后包含 `manifest.json` 的文件夹。
 
 升级前建议先停用或移除旧版，避免出现重复的右键菜单。
 

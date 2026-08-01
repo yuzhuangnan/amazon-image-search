@@ -2,6 +2,9 @@ const message = document.getElementById("message");
 const retry = document.getElementById("retry");
 const spinner = document.querySelector(".spinner");
 const params = new URLSearchParams(location.search);
+const MAX_INPUT_BYTES = 25 * 1024 * 1024;
+const MAX_IMAGE_SIDE = 2500;
+const MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
 let fallback = null;
 try {
   fallback = JSON.parse(params.get("fallback") || "null");
@@ -31,7 +34,7 @@ async function readClipboardImage() {
 
     if (!imageBlob) return runFallback();
 
-    const dataUrl = await blobToDataUrl(imageBlob);
+    const dataUrl = await normalizeImage(imageBlob);
     const response = await chrome.runtime.sendMessage({
       type: "QUEUE_LOCAL_IMAGE",
       source: "clipboard",
@@ -50,6 +53,52 @@ async function readClipboardImage() {
     message.textContent =
       error.message || "无法读取剪贴板，请允许浏览器读取剪贴板后重试。";
     retry.hidden = false;
+  }
+}
+
+async function normalizeImage(blob) {
+  if (blob.size > MAX_INPUT_BYTES) {
+    throw new Error("剪贴板图片超过 25 MB，请先缩小图片或改用框选截图。");
+  }
+
+  const objectUrl = URL.createObjectURL(blob);
+  const image = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("无法解码剪贴板中的图片。"));
+      image.src = objectUrl;
+    });
+
+    if (!image.naturalWidth || !image.naturalHeight) {
+      throw new Error("剪贴板中的图片尺寸无效。");
+    }
+    const scale = Math.min(
+      1,
+      MAX_IMAGE_SIDE / Math.max(image.naturalWidth, image.naturalHeight)
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("浏览器无法创建图片处理画布。");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const output = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (value) => value ? resolve(value) : reject(new Error("图片压缩失败。")),
+        "image/jpeg",
+        0.9
+      );
+    });
+    if (output.size > MAX_OUTPUT_BYTES) {
+      throw new Error("图片处理后仍然过大，请先缩小图片或改用框选截图。");
+    }
+    return blobToDataUrl(output);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
   }
 }
 

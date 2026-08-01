@@ -1,5 +1,7 @@
 (() => {
   const ROOT_ID = "amazon-image-search-capture-root";
+  window.__amazonImageSearchCaptureCleanup?.();
+  window.__amazonImageSearchPickerCleanup?.();
   document.getElementById(ROOT_ID)?.remove();
 
   const root = document.createElement("div");
@@ -63,7 +65,9 @@
         }
       };
       destroy();
-      window.setTimeout(() => chrome.runtime.sendMessage(payload), 80);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => chrome.runtime.sendMessage(payload));
+      });
     }
   });
 
@@ -109,5 +113,10 @@
   function destroy() {
     document.removeEventListener("keydown", onKeyDown, true);
     root.remove();
+    if (window.__amazonImageSearchCaptureCleanup === destroy) {
+      delete window.__amazonImageSearchCaptureCleanup;
+    }
   }
+
+  window.__amazonImageSearchCaptureCleanup = destroy;
 })();

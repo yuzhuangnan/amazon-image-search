@@ -6,10 +6,13 @@
   const storageKey = `pendingUpload:${uploadId}`;
   let uploadRecord;
 
-  showStatus("已收到图片，正在准备 Amazon 搜图…");
-  start();
+  start().catch((error) => {
+    showStatus(`图片交接失败：${error?.message || "请重新操作。"}`, true);
+  });
 
   async function start() {
+    await waitForDocumentRoot();
+    showStatus("已收到图片，正在准备 Amazon 搜图…");
     uploadRecord = await waitForPreparedImage();
     if (!uploadRecord) return;
 
@@ -71,12 +74,11 @@
   }
 
   function findFileInput() {
-    const inputs = [...document.querySelectorAll('input[type="file"]')];
-    return (
-      inputs.find((input) => /image/i.test(input.accept || "")) ||
-      inputs[0] ||
-      null
-    );
+    const inputs = [...document.querySelectorAll('input[type="file"]')]
+      .filter((input) => !input.disabled);
+    const imageInput = inputs.find((input) => /image/i.test(input.accept || ""));
+    if (imageInput) return imageInput;
+    return inputs.length === 1 ? inputs[0] : null;
   }
 
   function clickLikelyUploadControl() {
@@ -131,7 +133,7 @@
     if (!status) {
       status = document.createElement("div");
       status.id = "ais-amazon-upload-status";
-      document.documentElement.appendChild(status);
+      (document.documentElement || document.body)?.appendChild(status);
     }
     status.textContent = text;
     status.dataset.error = String(isError);
@@ -160,6 +162,10 @@
 
   function waitForDomChange(timeout) {
     return new Promise((resolve) => {
+      if (!document.documentElement) {
+        window.setTimeout(resolve, timeout);
+        return;
+      }
       let settled = false;
       const observer = new MutationObserver(finish);
       const timer = window.setTimeout(finish, timeout);
@@ -176,6 +182,18 @@
         childList: true,
         subtree: true
       });
+    });
+  }
+
+  function waitForDocumentRoot() {
+    if (document.documentElement) return Promise.resolve();
+    return new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (!document.documentElement) return;
+        observer.disconnect();
+        resolve();
+      });
+      observer.observe(document, { childList: true });
     });
   }
 })();

@@ -4,8 +4,12 @@ const MENU_CLIPBOARD = "amazon-clipboard-search";
 const STYLESNAP_URL = "https://www.amazon.com/stylesnap";
 const UPLOAD_HASH = "#amazon-image-search-upload=";
 const MAX_IMAGE_SIDE = 2500;
+const MAX_DATA_URL_LENGTH = 16 * 1024 * 1024;
+const UPLOAD_TTL_MS = 30 * 60 * 1000;
+const CLEANUP_ALARM = "amazon-image-search-cleanup";
 
 function createContextMenus() {
+  if (!chrome.contextMenus?.removeAll || !chrome.contextMenus?.create) return;
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU_IMAGE,
@@ -25,32 +29,53 @@ function createContextMenus() {
   });
 }
 
-chrome.runtime.onInstalled.addListener(createContextMenus);
-chrome.runtime.onStartup.addListener(createContextMenus);
+chrome.runtime.onInstalled?.addListener?.(() => {
+  createContextMenus();
+  cleanupOldUploads().catch(() => {});
+});
+chrome.runtime.onStartup?.addListener?.(() => {
+  createContextMenus();
+  cleanupOldUploads().catch(() => {});
+});
 
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+chrome.contextMenus?.onClicked?.addListener?.((info, tab) => {
   if (info.menuItemId === MENU_IMAGE) {
-    await searchAnyImage(info, tab);
+    runUserAction(() => searchAnyImage(info, tab), "图片搜索失败。");
   } else if (info.menuItemId === MENU_CAPTURE) {
-    await startCapture(tab);
+    runUserAction(() => startCapture(tab), "无法启动截图工具。");
   } else if (info.menuItemId === MENU_CLIPBOARD) {
-    openClipboardReader();
+    runUserAction(openClipboardReader, "无法打开剪贴板读取页。");
   }
 });
 
 // Commands is part of Manifest V3 Chromium, but guard the event object so an
 // older or restricted Edge build cannot prevent the service worker starting.
 if (chrome.commands?.onCommand?.addListener) {
-  chrome.commands.onCommand.addListener(async (command) => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (command === "search-page-image") await startImagePicker(tab);
-    if (command === "capture-search") await startCapture(tab);
-    if (command === "clipboard-search") openClipboardReader();
+  chrome.commands.onCommand.addListener((command) => {
+    const knownCommands = new Set([
+      "search-page-image",
+      "capture-search",
+      "clipboard-search"
+    ]);
+    if (!knownCommands.has(command)) return;
+
+    runUserAction(async () => {
+      if (command === "clipboard-search") {
+        await openClipboardReader();
+        return;
+      }
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true
+      });
+      if (command === "search-page-image") await startImagePicker(tab);
+      if (command === "capture-search") await startCapture(tab);
+    }, "快捷键操作失败。");
   });
 }
 
-function openClipboardReader() {
-  chrome.tabs.create({ url: chrome.runtime.getURL("clipboard.html") });
+async function openClipboardReader() {
+  await chrome.tabs.create({ url: chrome.runtime.getURL("clipboard.html") });
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -58,7 +83,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     captureSelection(message, sender.tab)
       .then(() => sendResponse({ ok: true }))
       .catch((error) => {
-        openErrorPage(error.message || "截图失败。");
+        openErrorPage(error.message || "截图失败。").catch(() => {});
         sendResponse({ ok: false, error: error.message });
       });
     return true;
@@ -75,7 +100,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     runSmartFallback(message.fallback)
       .then(() => sendResponse({ ok: true }))
       .catch((error) => {
-        openErrorPage(error.message || "无法继续搜图。");
+        openErrorPage(error.message || "无法继续搜图。").catch(() => {});
         sendResponse({ ok: false, error: error.message });
       });
     return true;
@@ -85,7 +110,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     captureRectAndSearch(message.rect, message.viewport, sender.tab, "shortcut-image")
       .then(() => sendResponse({ ok: true }))
       .catch((error) => {
-        openErrorPage(error.message || "图片处理失败。");
+        openErrorPage(error.message || "图片处理失败。").catch(() => {});
         sendResponse({ ok: false, error: error.message });
       });
     return true;
@@ -99,22 +124,42 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
+chrome.alarms?.onAlarm?.addListener?.((alarm) => {
+  if (alarm?.name === CLEANUP_ALARM) {
+    cleanupOldUploads().catch(() => {});
+  }
+});
+
+// Restore cleanup scheduling whenever the service worker is started. Alarms
+// are best-effort while the browser is closed or the device is asleep.
+cleanupOldUploads().catch(() => {});
+
+async function runUserAction(action, fallbackMessage) {
+  try {
+    await action();
+  } catch (error) {
+    try {
+      await openErrorPage(error?.message || fallbackMessage);
+    } catch {
+      // There is no remaining UI surface if the browser also refuses to open
+      // the extension's local error page.
+    }
+  }
+}
+
 async function startImagePicker(tab) {
   if (!tab?.id || !/^https?:/i.test(tab.url || "")) {
-    openErrorPage("这个页面不允许选择图片，请在普通网页中使用。");
+    await openErrorPage("这个页面不允许选择图片，请在普通网页中使用。");
     return;
   }
   try {
-    await chrome.scripting.insertCSS({
-      target: { tabId: tab.id },
-      files: ["image-picker.css"]
-    });
+    await replaceInjectedCss(tab.id, "image-picker.css");
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       files: ["image-picker.js"]
     });
   } catch {
-    openErrorPage("无法在这个页面选择图片。浏览器设置页和扩展页不允许运行此功能。");
+    await openErrorPage("无法在这个页面选择图片。浏览器设置页和扩展页不允许运行此功能。");
   }
 }
 
@@ -137,7 +182,7 @@ async function searchAnyImage(info, tab) {
   // Amazon's own CDN can be handed to StyleSnap directly. It is faster than
   // taking a screenshot and does not suffer from third-party hotlink rules.
   if (isAmazonImageUrl(imageUrl)) {
-    searchPublicImage(imageUrl);
+    await searchPublicImage(imageUrl);
     return;
   }
 
@@ -166,8 +211,16 @@ async function searchAnyImage(info, tab) {
     }
   }
 
+  // A rectangle reported by a cross-origin iframe is relative to that frame,
+  // not the top-level screenshot. Avoid guessing or sending a possibly private
+  // iframe URL to Amazon; let the user explicitly frame the visible pixels.
+  if ((info.frameId ?? 0) !== 0) {
+    await startCapture(tab);
+    return;
+  }
+
   if (isPublicImageUrl(imageUrl)) {
-    searchPublicImage(imageUrl);
+    await searchPublicImage(imageUrl);
     return;
   }
 
@@ -198,9 +251,9 @@ function isAmazonImageUrl(imageUrl) {
   }
 }
 
-function searchPublicImage(imageUrl) {
+async function searchPublicImage(imageUrl) {
   if (!imageUrl) {
-    openErrorPage("没有取得这张图片的网址。");
+    await openErrorPage("没有取得这张图片的网址。");
     return;
   }
 
@@ -208,17 +261,21 @@ function searchPublicImage(imageUrl) {
   try {
     parsedUrl = new URL(imageUrl);
   } catch {
-    openErrorPage("这张图片的网址无效。");
+    await openErrorPage("这张图片的网址无效。");
     return;
   }
 
   if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-    openErrorPage("这张图片没有公开网址，请改用“截图并在 Amazon 找相似”。");
+    await openErrorPage("这张图片没有公开网址，请改用“截图并在 Amazon 找相似”。");
+    return;
+  }
+  if (parsedUrl.username || parsedUrl.password) {
+    await openErrorPage("图片网址包含登录凭据，为保护隐私，请改用截图搜索。");
     return;
   }
 
   const targetUrl = `${STYLESNAP_URL}?q=${encodeURIComponent(parsedUrl.href)}`;
-  chrome.tabs.create({
+  await chrome.tabs.create({
     url:
       chrome.runtime.getURL("redirect.html") +
       "?target=" +
@@ -228,22 +285,36 @@ function searchPublicImage(imageUrl) {
 
 async function startCapture(tab) {
   if (!tab?.id || !/^https?:/i.test(tab.url || "")) {
-    openErrorPage("这个页面不允许扩展截图，请在普通网页中使用。");
+    await openErrorPage("这个页面不允许扩展截图，请在普通网页中使用。");
     return;
   }
 
   try {
-    await chrome.scripting.insertCSS({
-      target: { tabId: tab.id },
-      files: ["capture.css"]
-    });
+    await replaceInjectedCss(tab.id, "capture.css");
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       files: ["capture.js"]
     });
   } catch {
-    openErrorPage("无法在这个页面开始截图。Chrome 设置页和扩展页不允许被截图。");
+    await openErrorPage("无法在这个页面开始截图。浏览器设置页和扩展页不允许被截图。");
   }
+}
+
+async function replaceInjectedCss(tabId, file) {
+  if (chrome.scripting.removeCSS) {
+    try {
+      await chrome.scripting.removeCSS({
+        target: { tabId },
+        files: [file]
+      });
+    } catch {
+      // The stylesheet may not have been inserted yet.
+    }
+  }
+  await chrome.scripting.insertCSS({
+    target: { tabId },
+    files: [file]
+  });
 }
 
 async function captureSelection(message, tab) {
@@ -260,8 +331,18 @@ async function captureSelection(message, tab) {
 }
 
 async function captureRectAndSearch(rect, viewport, tab, source) {
-  if (!tab?.windowId) {
+  if (!tab?.id || !tab?.windowId) {
     throw new Error("无法确定要截图的窗口。");
+  }
+
+  validateCaptureGeometry(rect, viewport);
+  const currentTab = await chrome.tabs.get(tab.id);
+  if (
+    !currentTab?.active ||
+    currentTab.windowId !== tab.windowId ||
+    (tab.url && currentTab.url !== tab.url)
+  ) {
+    throw new Error("原网页已不在前台。为避免截到其他标签页，请切回原网页后重试。");
   }
 
   const screenshot = await chrome.tabs.captureVisibleTab(tab.windowId, {
@@ -284,6 +365,10 @@ async function captureRectAndSearch(rect, viewport, tab, source) {
       bitmap.height - sourceY,
       Math.max(1, Math.round(rect.height * scaleY))
     );
+    if (sourceWidth < 1 || sourceHeight < 1) {
+      bitmap.close();
+      throw new Error("框选区域已超出当前可见页面，请重新框选。");
+    }
 
     const resizeScale = Math.min(
       1,
@@ -293,6 +378,10 @@ async function captureRectAndSearch(rect, viewport, tab, source) {
     const outputHeight = Math.max(1, Math.round(sourceHeight * resizeScale));
     const canvas = new OffscreenCanvas(outputWidth, outputHeight);
     const context = canvas.getContext("2d");
+    if (!context) {
+      bitmap.close();
+      throw new Error("浏览器无法创建图片处理画布。");
+    }
 
     context.drawImage(
       bitmap,
@@ -316,6 +405,28 @@ async function captureRectAndSearch(rect, viewport, tab, source) {
   } catch (error) {
     await failLocalImageUpload(pending, error.message || "截图处理失败。");
     throw error;
+  }
+}
+
+function validateCaptureGeometry(rect, viewport) {
+  const values = [
+    rect?.x,
+    rect?.y,
+    rect?.width,
+    rect?.height,
+    viewport?.width,
+    viewport?.height
+  ];
+  if (!values.every(Number.isFinite)) {
+    throw new Error("截图区域数据无效，请重新框选。");
+  }
+  if (
+    rect.width < 4 ||
+    rect.height < 4 ||
+    viewport.width < 1 ||
+    viewport.height < 1
+  ) {
+    throw new Error("截图区域太小或页面尺寸无效，请重新框选。");
   }
 }
 
@@ -394,6 +505,9 @@ async function queueLocalImage(dataUrl, source = "local", reuseTabId) {
   if (!/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(dataUrl || "")) {
     throw new Error("剪贴板中没有可用的 PNG、JPEG、WebP 或 GIF 图片。");
   }
+  if (dataUrl.length > MAX_DATA_URL_LENGTH) {
+    throw new Error("图片处理后仍然过大，请先缩小图片或改用框选截图。");
+  }
 
   const pending = await prepareLocalImageUpload(source, reuseTabId);
   await completeLocalImageUpload(pending, dataUrl);
@@ -409,6 +523,7 @@ async function prepareLocalImageUpload(source = "local", reuseTabId) {
       createdAt: Date.now()
     }
   });
+  await cleanupOldUploads();
   const targetUrl = `${STYLESNAP_URL}${UPLOAD_HASH}${encodeURIComponent(id)}`;
   if (reuseTabId) {
     await chrome.tabs.update(reuseTabId, { url: targetUrl });
@@ -416,7 +531,6 @@ async function prepareLocalImageUpload(source = "local", reuseTabId) {
     await chrome.tabs.create({ url: targetUrl });
   }
 
-  cleanupOldUploads();
   return { storageKey, source };
 }
 
@@ -429,6 +543,7 @@ async function completeLocalImageUpload(pending, dataUrl) {
       createdAt: Date.now()
     }
   });
+  await cleanupOldUploads();
 }
 
 async function failLocalImageUpload(pending, message) {
@@ -440,11 +555,12 @@ async function failLocalImageUpload(pending, message) {
       createdAt: Date.now()
     }
   });
+  await cleanupOldUploads();
 }
 
 async function cleanupOldUploads() {
   const all = await chrome.storage.local.get(null);
-  const cutoff = Date.now() - 30 * 60 * 1000;
+  const cutoff = Date.now() - UPLOAD_TTL_MS;
   const expired = Object.entries(all)
     .filter(([key, value]) => key.startsWith("pendingUpload:") && value?.createdAt < cutoff)
     .map(([key]) => key);
@@ -452,6 +568,23 @@ async function cleanupOldUploads() {
   if (expired.length) {
     await chrome.storage.local.remove(expired);
   }
+
+  if (!chrome.alarms?.create) return;
+  const remaining = Object.entries(all)
+    .filter(([key, value]) =>
+      key.startsWith("pendingUpload:") &&
+      !expired.includes(key) &&
+      Number.isFinite(value?.createdAt)
+    )
+    .map(([, value]) => value.createdAt + UPLOAD_TTL_MS);
+
+  if (!remaining.length) {
+    await chrome.alarms.clear?.(CLEANUP_ALARM);
+    return;
+  }
+  chrome.alarms.create(CLEANUP_ALARM, {
+    when: Math.max(Date.now() + 1000, Math.min(...remaining))
+  });
 }
 
 async function blobToDataUrl(blob) {
@@ -464,10 +597,10 @@ async function blobToDataUrl(blob) {
   return `data:${blob.type};base64,${btoa(binary)}`;
 }
 
-function openErrorPage(message) {
+async function openErrorPage(message) {
   const url =
     chrome.runtime.getURL("error.html") +
     "?message=" +
     encodeURIComponent(message);
-  chrome.tabs.create({ url });
+  await chrome.tabs.create({ url });
 }

@@ -1,5 +1,7 @@
 (() => {
   const HINT_ID = "amazon-image-search-picker-hint";
+  window.__amazonImageSearchPickerCleanup?.();
+  window.__amazonImageSearchCaptureCleanup?.();
   document.getElementById(HINT_ID)?.remove();
   document.querySelectorAll(".amazon-image-search-picker-target")
     .forEach((element) => element.classList.remove("amazon-image-search-picker-target"));
@@ -9,6 +11,7 @@
   hint.textContent = "点击要搜索的图片 · 点到非图片区域将进入框选 · Esc 取消";
   document.documentElement.appendChild(hint);
   let target = null;
+  const timeoutId = window.setTimeout(() => cleanup(), 30000);
 
   const findImage = (start) => {
     for (let element = start; element && element !== document.documentElement; element = element.parentElement) {
@@ -25,6 +28,11 @@
     document.removeEventListener("mousemove", onMove, true);
     document.removeEventListener("click", onClick, true);
     document.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("blur", onWindowBlur, true);
+    window.clearTimeout(timeoutId);
+    if (window.__amazonImageSearchPickerCleanup === cleanup) {
+      delete window.__amazonImageSearchPickerCleanup;
+    }
   };
 
   const onMove = (event) => {
@@ -66,7 +74,17 @@
     if (event.key === "Escape") cleanup();
   };
 
+  const onWindowBlur = () => {
+    window.setTimeout(() => {
+      if (document.activeElement?.tagName !== "IFRAME") return;
+      cleanup();
+      chrome.runtime.sendMessage({ type: "START_CAPTURE" });
+    }, 0);
+  };
+
   document.addEventListener("mousemove", onMove, true);
   document.addEventListener("click", onClick, true);
   document.addEventListener("keydown", onKey, true);
+  window.addEventListener("blur", onWindowBlur, true);
+  window.__amazonImageSearchPickerCleanup = cleanup;
 })();

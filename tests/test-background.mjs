@@ -106,9 +106,12 @@ await clickedListener(
 );
 assert.equal(
   openedTabs.at(-1).url,
-  "https://www.amazon.com/stylesnap?q=" +
+  "chrome-extension://test/redirect.html?target=" +
     encodeURIComponent(
-      "https://m.media-amazon.com/images/I/71MC+ukmrfL.jpg"
+      "https://www.amazon.com/stylesnap?q=" +
+        encodeURIComponent(
+          "https://m.media-amazon.com/images/I/71MC+ukmrfL.jpg"
+        )
     )
 );
 

@@ -6,17 +6,12 @@
   const storageKey = `pendingUpload:${uploadId}`;
   let uploadRecord;
 
-  showStatus("正在把图片交给 Amazon…");
+  showStatus("已收到图片，正在准备 Amazon 搜图…");
   start();
 
   async function start() {
-    const stored = await chrome.storage.local.get(storageKey);
-    uploadRecord = stored[storageKey];
-
-    if (!uploadRecord?.dataUrl) {
-      showStatus("没有找到待搜索的图片，请重新操作。", true);
-      return;
-    }
+    uploadRecord = await waitForPreparedImage();
+    if (!uploadRecord) return;
 
     const deadline = Date.now() + 20000;
     let clickedUploadControl = false;
@@ -40,13 +35,39 @@
       if (!clickedUploadControl) {
         clickedUploadControl = clickLikelyUploadControl();
       }
-      await delay(400);
+      await waitForDomChange(250);
     }
 
     showStatus(
       "未找到 Amazon 的图片上传入口。Amazon 页面可能已改版，请稍后更新插件。",
       true
     );
+  }
+
+  async function waitForPreparedImage() {
+    const deadline = Date.now() + 20000;
+    while (Date.now() < deadline) {
+      const stored = await chrome.storage.local.get(storageKey);
+      const record = stored[storageKey];
+
+      if (!record) {
+        showStatus("没有找到待搜索的图片，请重新操作。", true);
+        return null;
+      }
+      if (record.state === "error") {
+        showStatus(`图片处理失败：${record.error || "请重新操作。"}`, true);
+        return null;
+      }
+      if (record.dataUrl) {
+        showStatus("图片准备完成，正在交给 Amazon…");
+        return record;
+      }
+
+      await waitForStorageChange(300);
+    }
+
+    showStatus("图片处理超时，请重新操作。", true);
+    return null;
   }
 
   function findFileInput() {
@@ -120,7 +141,41 @@
     document.getElementById("ais-amazon-upload-status")?.remove();
   }
 
-  function delay(milliseconds) {
-    return new Promise((resolve) => setTimeout(resolve, milliseconds));
+  function waitForStorageChange(timeout) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        chrome.storage.onChanged.removeListener(onChanged);
+        resolve();
+      };
+      const onChanged = (changes, areaName) => {
+        if (areaName === "local" && changes[storageKey]) finish();
+      };
+      chrome.storage.onChanged.addListener(onChanged);
+      window.setTimeout(finish, timeout);
+    });
+  }
+
+  function waitForDomChange(timeout) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const observer = new MutationObserver(finish);
+      const timer = window.setTimeout(finish, timeout);
+
+      function finish() {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        observer.disconnect();
+        resolve();
+      }
+
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+      });
+    });
   }
 })();

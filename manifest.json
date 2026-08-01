@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Amazon 图片找相似",
   "description": "右键网页图片、框选截图或读取剪贴板图片，使用 Amazon StyleSnap 搜索相似商品。",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "permissions": [
     "activeTab",
     "clipboardRead",
@@ -28,7 +28,7 @@
       "css": [
         "amazon-upload.css"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     }
   ]
 }

@@ -82,8 +82,12 @@ function searchPublicImage(imageUrl) {
     return;
   }
 
+  const targetUrl = `${STYLESNAP_URL}?q=${encodeURIComponent(parsedUrl.href)}`;
   chrome.tabs.create({
-    url: `${STYLESNAP_URL}?q=${encodeURIComponent(parsedUrl.href)}`
+    url:
+      chrome.runtime.getURL("redirect.html") +
+      "?target=" +
+      encodeURIComponent(targetUrl)
   });
 }
 
@@ -120,50 +124,56 @@ async function captureSelection(message, tab) {
   const screenshot = await chrome.tabs.captureVisibleTab(tab.windowId, {
     format: "png"
   });
+  const pending = await prepareLocalImageUpload("capture");
 
-  const blob = await (await fetch(screenshot)).blob();
-  const bitmap = await createImageBitmap(blob);
-  const scaleX = bitmap.width / viewport.width;
-  const scaleY = bitmap.height / viewport.height;
-  const sourceX = Math.max(0, Math.round(rect.x * scaleX));
-  const sourceY = Math.max(0, Math.round(rect.y * scaleY));
-  const sourceWidth = Math.min(
-    bitmap.width - sourceX,
-    Math.max(1, Math.round(rect.width * scaleX))
-  );
-  const sourceHeight = Math.min(
-    bitmap.height - sourceY,
-    Math.max(1, Math.round(rect.height * scaleY))
-  );
+  try {
+    const blob = await (await fetch(screenshot)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const scaleX = bitmap.width / viewport.width;
+    const scaleY = bitmap.height / viewport.height;
+    const sourceX = Math.max(0, Math.round(rect.x * scaleX));
+    const sourceY = Math.max(0, Math.round(rect.y * scaleY));
+    const sourceWidth = Math.min(
+      bitmap.width - sourceX,
+      Math.max(1, Math.round(rect.width * scaleX))
+    );
+    const sourceHeight = Math.min(
+      bitmap.height - sourceY,
+      Math.max(1, Math.round(rect.height * scaleY))
+    );
 
-  const resizeScale = Math.min(
-    1,
-    MAX_IMAGE_SIDE / Math.max(sourceWidth, sourceHeight)
-  );
-  const outputWidth = Math.max(1, Math.round(sourceWidth * resizeScale));
-  const outputHeight = Math.max(1, Math.round(sourceHeight * resizeScale));
-  const canvas = new OffscreenCanvas(outputWidth, outputHeight);
-  const context = canvas.getContext("2d");
+    const resizeScale = Math.min(
+      1,
+      MAX_IMAGE_SIDE / Math.max(sourceWidth, sourceHeight)
+    );
+    const outputWidth = Math.max(1, Math.round(sourceWidth * resizeScale));
+    const outputHeight = Math.max(1, Math.round(sourceHeight * resizeScale));
+    const canvas = new OffscreenCanvas(outputWidth, outputHeight);
+    const context = canvas.getContext("2d");
 
-  context.drawImage(
-    bitmap,
-    sourceX,
-    sourceY,
-    sourceWidth,
-    sourceHeight,
-    0,
-    0,
-    outputWidth,
-    outputHeight
-  );
-  bitmap.close();
+    context.drawImage(
+      bitmap,
+      sourceX,
+      sourceY,
+      sourceWidth,
+      sourceHeight,
+      0,
+      0,
+      outputWidth,
+      outputHeight
+    );
+    bitmap.close();
 
-  const output = await canvas.convertToBlob({
-    type: "image/jpeg",
-    quality: 0.92
-  });
-  const dataUrl = await blobToDataUrl(output);
-  await queueLocalImage(dataUrl, "capture");
+    const output = await canvas.convertToBlob({
+      type: "image/jpeg",
+      quality: 0.9
+    });
+    const dataUrl = await blobToDataUrl(output);
+    await completeLocalImageUpload(pending, dataUrl);
+  } catch (error) {
+    await failLocalImageUpload(pending, error.message || "截图处理失败。");
+    throw error;
+  }
 }
 
 async function queueLocalImage(dataUrl, source = "local", reuseTabId) {
@@ -171,16 +181,20 @@ async function queueLocalImage(dataUrl, source = "local", reuseTabId) {
     throw new Error("剪贴板中没有可用的 PNG、JPEG、WebP 或 GIF 图片。");
   }
 
+  const pending = await prepareLocalImageUpload(source, reuseTabId);
+  await completeLocalImageUpload(pending, dataUrl);
+}
+
+async function prepareLocalImageUpload(source = "local", reuseTabId) {
   const id = crypto.randomUUID();
   const storageKey = `pendingUpload:${id}`;
   await chrome.storage.local.set({
     [storageKey]: {
-      dataUrl,
+      state: "processing",
       source,
       createdAt: Date.now()
     }
   });
-
   const targetUrl = `${STYLESNAP_URL}${UPLOAD_HASH}${encodeURIComponent(id)}`;
   if (reuseTabId) {
     await chrome.tabs.update(reuseTabId, { url: targetUrl });
@@ -189,6 +203,29 @@ async function queueLocalImage(dataUrl, source = "local", reuseTabId) {
   }
 
   cleanupOldUploads();
+  return { storageKey, source };
+}
+
+async function completeLocalImageUpload(pending, dataUrl) {
+  await chrome.storage.local.set({
+    [pending.storageKey]: {
+      state: "ready",
+      dataUrl,
+      source: pending.source,
+      createdAt: Date.now()
+    }
+  });
+}
+
+async function failLocalImageUpload(pending, message) {
+  await chrome.storage.local.set({
+    [pending.storageKey]: {
+      state: "error",
+      error: message,
+      source: pending.source,
+      createdAt: Date.now()
+    }
+  });
 }
 
 async function cleanupOldUploads() {

@@ -1,54 +1,52 @@
-# Amazon 图片找相似 V1
+# Amazon 图片找相似 V2
 
-这是一个极简 Chrome / Edge 扩展。
+在 Chrome / Edge 的网页右键菜单中提供三种 Amazon StyleSnap 搜图方式：
 
-在任意网页图片上点击右键，选择“在 Amazon 找相似商品”，扩展会打开：
-
-```text
-https://www.amazon.com/stylesnap?q=图片网址
-```
+1. 在网页图片上右键，直接用图片公网网址搜索。
+2. 右键选择“截图并在 Amazon 找相似”，框选可见网页区域，确认后搜索。
+3. 右键选择“读取剪贴板图片并在 Amazon 找相似”，读取剪贴板中的图片后搜索。
 
 ## 安装
 
-### Chrome
-
-1. 解压 `amazon-image-search-v1.zip`。
-2. 在地址栏打开 `chrome://extensions/`。
-3. 打开右上角“开发者模式”。
+1. 解压 `amazon-image-search-v2.zip`。
+2. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
+3. 开启“开发者模式”。
 4. 点击“加载已解压的扩展程序”。
-5. 选择解压后的 `amazon-image-search-v1` 文件夹。
+5. 选择包含 `manifest.json` 的 `amazon-image-search-v2` 文件夹。
 
-### Edge
+如果已经安装 V1，请先移除 V1，或者直接加载 V2 后停用 V1，避免右键菜单重复。
 
-1. 解压 `amazon-image-search-v1.zip`。
-2. 在地址栏打开 `edge://extensions/`。
-3. 打开“开发人员模式”。
-4. 点击“加载解压缩的扩展”。
-5. 选择解压后的 `amazon-image-search-v1` 文件夹。
+## 截图流程
 
-## 使用
+1. 在普通网页空白处或内容上点击右键。
+2. 选择“截图并在 Amazon 找相似”。
+3. 按住鼠标左键框选区域。
+4. 点击“确认并搜索”；按 `Esc` 或点击“取消”可退出。
+5. 扩展打开 Amazon 并自动交接图片。
 
-1. 打开包含商品图片的网页。
-2. 在目标图片上点击右键。
-3. 点击“在 Amazon 找相似商品”。
-4. 浏览器会在新标签页打开 Amazon StyleSnap 搜索结果。
+截图仅限当前窗口中可见的网页区域，不是完整滚动长截图。
 
-## V1 的限制
+## 剪贴板流程
 
-- 仅支持具有公开 `http://` 或 `https://` 地址的网页图片。
-- 暂不支持截图、剪贴板图片、电脑本地图片、`blob:` 图片或 `data:` 图片。
-- 某些需要登录、带防盗链或很快过期的图片网址，Amazon 服务器可能无法读取。
-- StyleSnap 是否返回结果由 Amazon 当前服务、账号和地区决定。
+1. 先复制一张图片，或使用系统截图并存入剪贴板。
+2. 在普通网页中点击右键。
+3. 选择“读取剪贴板图片并在 Amazon 找相似”。
+4. 扩展读取图片并自动跳转。
 
-## 隐私与权限
+若浏览器首次要求剪贴板权限，请选择允许。若自动读取失败，中转页会显示“再次读取”按钮。
 
-- 扩展不需要服务器。
-- 扩展不读取 Cookie、浏览历史或 Amazon 账号数据。
-- 唯一权限是 `contextMenus`，用于添加图片右键菜单。
-- 图片网址仅被拼入 Amazon StyleSnap 的搜索链接。
+## 权限与隐私
 
-## 文件说明
+- `contextMenus`：显示右键菜单。
+- `activeTab` / `scripting`：在当前网页显示截图框选层。
+- `clipboardRead`：仅在用户点击对应右键菜单后读取剪贴板。
+- `storage` / `unlimitedStorage`：在跳转到 Amazon 前临时保存本地图片。
+- `amazon.com` 页面权限：把截图或剪贴板图片交给 StyleSnap 上传控件。
 
-- `manifest.json`：扩展配置。
-- `background.js`：创建右键菜单并打开 StyleSnap。
-- `error.html` / `error.js` / `error.css`：不支持的图片类型提示页。
+本地图片不经过第三方图床。上传成功后，扩展会删除临时副本；超过 30 分钟的残留副本也会自动清理。
+
+## 重要兼容性说明
+
+网页图片网址搜索使用 Amazon 已公开的 `stylesnap?q=图片网址` 方式。
+
+截图和剪贴板搜索依赖 Amazon StyleSnap 页面中的文件上传控件。Amazon 若调整页面结构、地区策略或账号权限，自动交接可能暂时失效；插件会在页面顶部显示明确提示。

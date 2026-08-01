@@ -1,5 +1,3 @@
-const message = new URLSearchParams(window.location.search).get("message");
-
-if (message) {
-  document.querySelector("#message").textContent = message;
-}
+const params = new URLSearchParams(location.search);
+document.getElementById("message").textContent =
+  params.get("message") || "发生了未知错误。";

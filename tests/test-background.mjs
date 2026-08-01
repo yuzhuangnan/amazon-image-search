@@ -10,8 +10,11 @@ const source = fs.readFileSync(
 let installedListener;
 let startupListener;
 let clickedListener;
+let messageListener;
 const createdMenus = [];
 const openedTabs = [];
+const executedScripts = [];
+const insertedCss = [];
 
 const chrome = {
   contextMenus: {
@@ -28,16 +31,9 @@ const chrome = {
     }
   },
   runtime: {
-    onInstalled: {
-      addListener(listener) {
-        installedListener = listener;
-      }
-    },
-    onStartup: {
-      addListener(listener) {
-        startupListener = listener;
-      }
-    },
+    onInstalled: { addListener(listener) { installedListener = listener; } },
+    onStartup: { addListener(listener) { startupListener = listener; } },
+    onMessage: { addListener(listener) { messageListener = listener; } },
     getURL(path) {
       return `chrome-extension://test/${path}`;
     }
@@ -45,28 +41,69 @@ const chrome = {
   tabs: {
     create(options) {
       openedTabs.push(options);
+      return Promise.resolve();
+    },
+    update() {
+      return Promise.resolve();
+    },
+    captureVisibleTab() {
+      return Promise.resolve("data:image/png;base64,AAAA");
+    }
+  },
+  scripting: {
+    insertCSS(options) {
+      insertedCss.push(options);
+      return Promise.resolve();
+    },
+    executeScript(options) {
+      executedScripts.push(options);
+      return Promise.resolve();
+    }
+  },
+  storage: {
+    local: {
+      set() { return Promise.resolve(); },
+      get() { return Promise.resolve({}); },
+      remove() { return Promise.resolve(); }
     }
   }
 };
 
-vm.runInNewContext(source, { chrome, URL, encodeURIComponent });
+const context = {
+  chrome,
+  URL,
+  encodeURIComponent,
+  fetch,
+  crypto,
+  setTimeout,
+  OffscreenCanvas: class {},
+  createImageBitmap() {}
+};
+vm.runInNewContext(source, context);
 
 assert.equal(typeof installedListener, "function");
 assert.equal(typeof startupListener, "function");
 assert.equal(typeof clickedListener, "function");
+assert.equal(typeof messageListener, "function");
 
 installedListener();
-assert.equal(createdMenus.length, 1);
-assert.equal(createdMenus[0].id, "search-image-with-amazon-stylesnap");
-assert.equal(createdMenus[0].title, "在 Amazon 找相似商品");
-assert.equal(createdMenus[0].contexts.length, 1);
-assert.equal(createdMenus[0].contexts[0], "image");
+assert.equal(createdMenus.length, 3);
+assert.deepEqual(
+  createdMenus.map((menu) => menu.id),
+  [
+    "amazon-search-image-url",
+    "amazon-search-capture",
+    "amazon-search-clipboard"
+  ]
+);
 
-clickedListener({
-  menuItemId: "search-image-with-amazon-stylesnap",
-  srcUrl: "https://m.media-amazon.com/images/I/71MC+ukmrfL.jpg"
-});
-
+await clickedListener(
+  {
+    menuItemId: "amazon-search-image-url",
+    srcUrl: "https://m.media-amazon.com/images/I/71MC+ukmrfL.jpg"
+  },
+  {}
+);
 assert.equal(
   openedTabs.at(-1).url,
   "https://www.amazon.com/stylesnap?q=" +
@@ -75,11 +112,17 @@ assert.equal(
     )
 );
 
-clickedListener({
-  menuItemId: "search-image-with-amazon-stylesnap",
-  srcUrl: "data:image/png;base64,AAAA"
-});
+await clickedListener(
+  { menuItemId: "amazon-search-capture" },
+  { id: 8, url: "https://example.com", windowId: 2 }
+);
+assert.equal(insertedCss.at(-1).files[0], "capture.css");
+assert.equal(executedScripts.at(-1).files[0], "capture.js");
 
-assert.match(openedTabs.at(-1).url, /^chrome-extension:\/\/test\/error\.html/);
+await clickedListener({ menuItemId: "amazon-search-clipboard" }, {});
+assert.equal(
+  openedTabs.at(-1).url,
+  "chrome-extension://test/clipboard.html"
+);
 
-console.log("All tests passed.");
+console.log("All background tests passed.");

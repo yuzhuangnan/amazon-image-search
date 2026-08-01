@@ -1,12 +1,34 @@
 {
   "manifest_version": 3,
   "name": "Amazon 图片找相似",
-  "description": "右键网页图片，直接使用 Amazon StyleSnap 搜索相似商品。",
-  "version": "1.0.0",
+  "description": "右键网页图片、框选截图或读取剪贴板图片，使用 Amazon StyleSnap 搜索相似商品。",
+  "version": "2.0.0",
   "permissions": [
-    "contextMenus"
+    "activeTab",
+    "clipboardRead",
+    "contextMenus",
+    "scripting",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://www.amazon.com/*"
   ],
   "background": {
     "service_worker": "background.js"
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.com/stylesnap*"
+      ],
+      "js": [
+        "amazon-upload.js"
+      ],
+      "css": [
+        "amazon-upload.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }

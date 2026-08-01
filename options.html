@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>图片找同款设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>图片找同款设置</h1>
+    <label class="setting">
+      <input id="contextMenuEnabled" type="checkbox">
+      <span>
+        <strong>启用智能右键菜单</strong>
+        <small>默认开启。关闭后仍可使用快捷键搜图。</small>
+      </span>
+    </label>
+    <section>
+      <h2>快捷键</h2>
+      <p><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></p>
+      <p class="hint">快捷键会优先搜索剪贴板图片；没有图片时启动框选截图。</p>
+      <button id="openShortcuts" type="button">修改快捷键</button>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -2,9 +2,17 @@ const MENU_SMART = "amazon-smart-image-search";
 const STYLESNAP_URL = "https://www.amazon.com/stylesnap";
 const UPLOAD_HASH = "#amazon-image-search-upload=";
 const MAX_IMAGE_SIDE = 2500;
+const DEFAULT_SETTINGS = { contextMenuEnabled: true };
 
-function createContextMenus() {
+async function getSettings() {
+  const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
+  return { ...DEFAULT_SETTINGS, ...stored };
+}
+
+async function createContextMenus() {
+  const settings = await getSettings();
   chrome.contextMenus.removeAll(() => {
+    if (!settings.contextMenuEnabled) return;
     chrome.contextMenus.create({
       id: MENU_SMART,
       title: "智能搜图（优先剪贴板，否则截图）",
@@ -16,14 +24,21 @@ function createContextMenus() {
 chrome.runtime.onInstalled.addListener(createContextMenus);
 chrome.runtime.onStartup.addListener(createContextMenus);
 
-chrome.contextMenus.onShown.addListener((info) => {
-  const onImage = info.contexts?.includes("image");
-  chrome.contextMenus.update(MENU_SMART, {
-    title: onImage
-      ? "智能搜图（优先剪贴板，其次此图片）"
-      : "智能搜图（优先剪贴板，否则截图）"
-  }, () => chrome.contextMenus.refresh());
-});
+// contextMenus.onShown / refresh are unavailable in some Chromium builds.
+// Treat dynamic titles as an enhancement so the service worker still starts.
+if (chrome.contextMenus?.onShown?.addListener) {
+  chrome.contextMenus.onShown.addListener((info) => {
+    const onImage = info.contexts?.includes("image");
+    chrome.contextMenus.update(MENU_SMART, {
+      title: onImage
+        ? "智能搜图（优先剪贴板，其次此图片）"
+        : "智能搜图（优先剪贴板，否则截图）"
+    }, () => {
+      if (chrome.runtime.lastError) return;
+      chrome.contextMenus.refresh?.();
+    });
+  });
+}
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== MENU_SMART) return;
@@ -38,6 +53,36 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     "?fallback=" + encodeURIComponent(JSON.stringify(fallback));
   chrome.tabs.create({ url });
 });
+
+if (chrome.commands?.onCommand?.addListener) {
+  chrome.commands.onCommand.addListener(async (command) => {
+    if (command !== "smart-image-search") return;
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) {
+      openErrorPage("找不到当前网页，请在普通网页中重试。");
+      return;
+    }
+    openClipboardBridge({
+      tabId: tab.id,
+      windowId: tab.windowId || null,
+      tabUrl: tab.url || "",
+      srcUrl: "",
+      frameId: 0
+    });
+  });
+}
+
+if (chrome.storage?.onChanged?.addListener) {
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "local" && changes.contextMenuEnabled) createContextMenus();
+  });
+}
+
+function openClipboardBridge(fallback) {
+  const url = chrome.runtime.getURL("clipboard.html") +
+    "?fallback=" + encodeURIComponent(JSON.stringify(fallback));
+  chrome.tabs.create({ url });
+}
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "CAPTURE_SELECTION") {

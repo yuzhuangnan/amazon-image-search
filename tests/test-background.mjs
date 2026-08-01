@@ -11,6 +11,8 @@ let installedListener;
 let startupListener;
 let clickedListener;
 let messageListener;
+let commandListener;
+let storageChangedListener;
 const createdMenus = [];
 const openedTabs = [];
 const executedScripts = [];
@@ -48,7 +50,13 @@ const chrome = {
     },
     captureVisibleTab() {
       return Promise.resolve("data:image/png;base64,AAAA");
+    },
+    query() {
+      return Promise.resolve([{ id: 9, windowId: 3, url: "https://example.com" }]);
     }
+  },
+  commands: {
+    onCommand: { addListener(listener) { commandListener = listener; } }
   },
   scripting: {
     insertCSS(options) {
@@ -62,6 +70,7 @@ const chrome = {
     }
   },
   storage: {
+    onChanged: { addListener(listener) { storageChangedListener = listener; } },
     local: {
       set() { return Promise.resolve(); },
       get() { return Promise.resolve({}); },
@@ -86,6 +95,8 @@ assert.equal(typeof installedListener, "function");
 assert.equal(typeof startupListener, "function");
 assert.equal(typeof clickedListener, "function");
 assert.equal(typeof messageListener, "function");
+assert.equal(typeof commandListener, "function");
+assert.equal(typeof storageChangedListener, "function");
 assert.equal(typeof context.locateVisibleImage, "function");
 
 context.location = { href: "https://example.com/product" };
@@ -116,64 +127,28 @@ const located = context.locateVisibleImage(
 assert.equal(located.rect.width, 600);
 assert.equal(located.rect.height, 600);
 
-installedListener();
-assert.equal(createdMenus.length, 3);
+await installedListener();
+assert.equal(createdMenus.length, 1);
 assert.deepEqual(
   createdMenus.map((menu) => menu.id),
-  [
-    "amazon-search-image-url",
-    "amazon-search-capture",
-    "amazon-search-clipboard"
-  ]
+  ["amazon-smart-image-search"]
 );
 
 await clickedListener(
   {
-    menuItemId: "amazon-search-image-url",
+    menuItemId: "amazon-smart-image-search",
     srcUrl: "https://m.media-amazon.com/images/I/71MC+ukmrfL.jpg"
   },
-  {}
+  { id: 7, windowId: 2, url: "https://example.com/product" }
 );
-assert.equal(
-  openedTabs.at(-1).url,
-  "chrome-extension://test/redirect.html?target=" +
-    encodeURIComponent(
-      "https://www.amazon.com/stylesnap?q=" +
-        encodeURIComponent(
-          "https://m.media-amazon.com/images/I/71MC+ukmrfL.jpg"
-        )
-    )
-);
+assert.match(openedTabs.at(-1).url, /^chrome-extension:\/\/test\/clipboard\.html\?fallback=/);
+const fallback = JSON.parse(decodeURIComponent(openedTabs.at(-1).url.split("fallback=")[1]));
+assert.equal(fallback.srcUrl, "https://m.media-amazon.com/images/I/71MC+ukmrfL.jpg");
 
-await clickedListener(
-  {
-    menuItemId: "amazon-search-image-url",
-    srcUrl: "https://example.com/protected-image.jpg",
-    frameId: 0
-  },
-  { id: 7, url: "https://example.com/product", windowId: 2 }
-);
-assert.equal(typeof executedScripts.at(-1).func, "function");
-assert.equal(
-  openedTabs.at(-1).url,
-  "chrome-extension://test/redirect.html?target=" +
-    encodeURIComponent(
-      "https://www.amazon.com/stylesnap?q=" +
-        encodeURIComponent("https://example.com/protected-image.jpg")
-    )
-);
-
-await clickedListener(
-  { menuItemId: "amazon-search-capture" },
-  { id: 8, url: "https://example.com", windowId: 2 }
-);
-assert.equal(insertedCss.at(-1).files[0], "capture.css");
-assert.equal(executedScripts.at(-1).files[0], "capture.js");
-
-await clickedListener({ menuItemId: "amazon-search-clipboard" }, {});
-assert.equal(
-  openedTabs.at(-1).url,
-  "chrome-extension://test/clipboard.html"
-);
+await commandListener("smart-image-search");
+assert.match(openedTabs.at(-1).url, /^chrome-extension:\/\/test\/clipboard\.html\?fallback=/);
+const shortcutFallback = JSON.parse(decodeURIComponent(openedTabs.at(-1).url.split("fallback=")[1]));
+assert.equal(shortcutFallback.srcUrl, "");
+assert.equal(shortcutFallback.tabId, 9);
 
 console.log("All background tests passed.");

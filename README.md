@@ -1,4 +1,11 @@
-# 图片找同款 for Amazon V3.1
+# 图片找同款 for Amazon V3.2
+
+## V3.2：兼容修复、开关与快捷键
+
+- 修复部分 Chromium 浏览器缺少动态右键事件时，Service Worker 注册失败的问题。
+- 扩展详情页 →“扩展程序选项”可开启或关闭智能右键；默认开启。
+- 默认快捷键为 `Alt+Shift+S`：优先搜索剪贴板图片，没有图片则启动框选截图。
+- 可在 `chrome://extensions/shortcuts` 修改或移除快捷键。
 
 在 Chrome / Edge 的网页右键菜单中只提供一个智能入口：
 
@@ -20,11 +27,11 @@
 
 ## 安装
 
-1. 解压 `amazon-image-search-v3.zip`。
+1. 解压 `amazon-image-search-v3.2.zip`。
 2. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
 3. 开启“开发者模式”。
 4. 点击“加载已解压的扩展程序”。
-5. 选择包含 `manifest.json` 的 `amazon-image-search-v3` 文件夹。
+5. 选择包含 `manifest.json` 的 `amazon-image-search-v3.2` 文件夹。
 
 如果已经安装 V1，请先移除 V1，或者直接加载 V2 后停用 V1，避免右键菜单重复。
 

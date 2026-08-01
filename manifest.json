@@ -1,8 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Amazon 图片找相似",
-  "description": "右键网页图片、框选截图或读取剪贴板图片，使用 Amazon StyleSnap 搜索相似商品。",
-  "version": "2.1.0",
+  "name": "图片找同款 for Amazon",
+  "description": "右键搜索任意网页图片，也可框选截图或读取剪贴板图片，通过 Amazon StyleSnap 查找相似商品。",
+  "version": "3.0.0",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": [
     "activeTab",
     "clipboardRead",

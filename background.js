@@ -30,7 +30,7 @@ chrome.runtime.onStartup.addListener(createContextMenus);
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === MENU_IMAGE) {
-    searchPublicImage(info.srcUrl);
+    await searchAnyImage(info, tab);
     return;
   }
 
@@ -62,6 +62,73 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 });
+
+async function searchAnyImage(info, tab) {
+  const imageUrl = info.srcUrl || "";
+
+  // Amazon's own CDN can be handed to StyleSnap directly. It is faster than
+  // taking a screenshot and does not suffer from third-party hotlink rules.
+  if (isAmazonImageUrl(imageUrl)) {
+    searchPublicImage(imageUrl);
+    return;
+  }
+
+  // For every other standard webpage image, crop the pixels that the user can
+  // actually see. This also works for blob/data URLs, signed URLs, login-only
+  // images and sites that block Amazon's servers from fetching their images.
+  if (tab?.id && /^https?:/i.test(tab.url || "") && (info.frameId ?? 0) === 0) {
+    try {
+      const [{ result: selection } = {}] = await chrome.scripting.executeScript({
+        target: { tabId: tab.id, frameIds: [0] },
+        func: locateVisibleImage,
+        args: [imageUrl]
+      });
+
+      if (selection?.rect && selection?.viewport) {
+        await captureRectAndSearch(
+          selection.rect,
+          selection.viewport,
+          tab,
+          "right-click-image"
+        );
+        return;
+      }
+    } catch {
+      // Continue to the public URL or manual-selection fallback below.
+    }
+  }
+
+  if (isPublicImageUrl(imageUrl)) {
+    searchPublicImage(imageUrl);
+    return;
+  }
+
+  // Chrome cannot expose a reliable element rectangle for some iframe/canvas
+  // cases. Starting the existing selection tool still lets the user search it.
+  await startCapture(tab);
+}
+
+function isPublicImageUrl(imageUrl) {
+  try {
+    return ["http:", "https:"].includes(new URL(imageUrl).protocol);
+  } catch {
+    return false;
+  }
+}
+
+function isAmazonImageUrl(imageUrl) {
+  try {
+    const hostname = new URL(imageUrl).hostname.toLowerCase();
+    return (
+      hostname === "m.media-amazon.com" ||
+      hostname.endsWith(".media-amazon.com") ||
+      hostname.endsWith(".ssl-images-amazon.com") ||
+      hostname === "images.amazon.com"
+    );
+  } catch {
+    return false;
+  }
+}
 
 function searchPublicImage(imageUrl) {
   if (!imageUrl) {
@@ -121,10 +188,18 @@ async function captureSelection(message, tab) {
     throw new Error("截图区域太小，请重新框选。");
   }
 
+  await captureRectAndSearch(rect, viewport, tab, "capture");
+}
+
+async function captureRectAndSearch(rect, viewport, tab, source) {
+  if (!tab?.windowId) {
+    throw new Error("无法确定要截图的窗口。");
+  }
+
   const screenshot = await chrome.tabs.captureVisibleTab(tab.windowId, {
     format: "png"
   });
-  const pending = await prepareLocalImageUpload("capture");
+  const pending = await prepareLocalImageUpload(source);
 
   try {
     const blob = await (await fetch(screenshot)).blob();
@@ -174,6 +249,77 @@ async function captureSelection(message, tab) {
     await failLocalImageUpload(pending, error.message || "截图处理失败。");
     throw error;
   }
+}
+
+function locateVisibleImage(sourceUrl) {
+  const normalizeUrl = (value) => {
+    try {
+      return new URL(value, location.href).href;
+    } catch {
+      return value || "";
+    }
+  };
+  const targetUrl = normalizeUrl(sourceUrl);
+  const candidates = [];
+
+  for (const image of document.images) {
+    if (
+      normalizeUrl(image.currentSrc) === targetUrl ||
+      normalizeUrl(image.src) === targetUrl
+    ) {
+      candidates.push(image);
+    }
+  }
+
+  for (const image of document.querySelectorAll(
+    'input[type="image"], svg image'
+  )) {
+    const href =
+      image.currentSrc ||
+      image.src ||
+      image.getAttribute("href") ||
+      image.getAttribute("xlink:href");
+    if (normalizeUrl(href) === targetUrl) candidates.push(image);
+  }
+
+  // Chrome also reports some CSS background images as an image context.
+  if (!candidates.length && targetUrl) {
+    const elements = document.querySelectorAll("body *");
+    const limit = Math.min(elements.length, 5000);
+    for (let index = 0; index < limit; index += 1) {
+      const element = elements[index];
+      const background = getComputedStyle(element).backgroundImage;
+      if (background && background !== "none" && background.includes(sourceUrl)) {
+        candidates.push(element);
+      }
+    }
+  }
+
+  const visible = candidates
+    .map((element) => element.getBoundingClientRect())
+    .map((rect) => ({
+      x: Math.max(0, rect.left),
+      y: Math.max(0, rect.top),
+      right: Math.min(window.innerWidth, rect.right),
+      bottom: Math.min(window.innerHeight, rect.bottom)
+    }))
+    .map((rect) => ({
+      x: rect.x,
+      y: rect.y,
+      width: Math.max(0, rect.right - rect.x),
+      height: Math.max(0, rect.bottom - rect.y)
+    }))
+    .filter((rect) => rect.width >= 4 && rect.height >= 4)
+    .sort((a, b) => b.width * b.height - a.width * a.height);
+
+  if (!visible.length) return null;
+  return {
+    rect: visible[0],
+    viewport: {
+      width: window.innerWidth,
+      height: window.innerHeight
+    }
+  };
 }
 
 async function queueLocalImage(dataUrl, source = "local", reuseTabId) {

@@ -1,14 +1,14 @@
-# 图片找同款 for Amazon V3.0.1（快捷键版）
+# 图片找同款 for Amazon V3.0.2（可设置快捷键版）
 
-保留 V3.0 的三个固定右键入口，并为每个功能增加可修改快捷键。
+保留 V3.0 的三个固定右键入口，并为每个功能增加可自行设置的快捷键。安装后默认不绑定任何按键，不会占用系统或其他扩展的快捷键。
 
-## 快捷键
+## 设置快捷键
 
-- `Alt + Shift + 1`：选择网页图片搜索（点到非图片区域时进入框选）
-- `Alt + Shift + 2`：框选截图搜索
-- `Alt + Shift + 3`：读取剪贴板图片搜索
+- 选择网页图片搜索（点到非图片区域时进入框选）
+- 框选截图搜索
+- 读取剪贴板图片搜索
 
-修改或清除快捷键：Chrome 打开 `chrome://extensions/shortcuts`；Edge 打开 `edge://extensions/shortcuts`。如果默认组合被浏览器、系统或其他扩展占用，浏览器可能不会自动绑定，请在该页面手动设置。
+Chrome 打开 `chrome://extensions/shortcuts`；Edge 打开 `edge://extensions/shortcuts`，在三个功能后分别点击编辑按钮并输入你想使用的组合键。快捷键若与浏览器、系统或其他扩展冲突，请换一个组合。
 
 在 Chrome / Edge 的网页右键菜单中提供三个固定入口：
 
@@ -28,11 +28,11 @@
 
 ## 安装
 
-1. 解压 `amazon-image-search-v3.zip`。
+1. 解压 `amazon-image-search-v3.0.2-configurable-shortcuts.zip`。
 2. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
 3. 开启“开发者模式”。
 4. 点击“加载已解压的扩展程序”。
-5. 选择包含 `manifest.json` 的 `amazon-image-search-v3` 文件夹。
+5. 选择包含 `manifest.json` 的 `amazon-image-search-v3.0.2-configurable-shortcuts` 文件夹。
 
 如果已经安装 V1，请先移除 V1，或者直接加载 V2 后停用 V1，避免右键菜单重复。
 

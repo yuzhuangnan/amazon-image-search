@@ -89,7 +89,7 @@ Chrome Web Store 和 Microsoft Edge Add-ons 均上传：
 
 1. 打开任意普通 HTTPS 商品网页。
 2. 在一张图片上点击右键，选择“在 Amazon 找相似商品”。
-3. 扩展打开 Amazon StyleSnap，并使用公开图片网址或可见像素完成交接。
+3. 扩展打开 Amazon StyleSnap；Amazon CDN 图片使用原图网址，站外图片使用可见像素完成交接。
 4. 回到普通网页，在空白处点击右键，选择“截图并在 Amazon 找相似”。
 5. 拖动框选可见区域，点击“确认并搜索”。
 6. 复制一张图片，再选择“读取剪贴板图片并在 Amazon 找相似”。

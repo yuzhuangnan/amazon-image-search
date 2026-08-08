@@ -2,6 +2,12 @@
 
 本文件记录“图片找同款 for Amazon”的主要版本变化。完整提交历史可在 [GitHub Commits](https://github.com/yuzhuangnan/amazon-image-search/commits/main/) 查看。
 
+## 3.0.4
+
+- 仅允许 Amazon 图片 CDN 使用公开图片网址快速搜索。
+- 站外图片自动定位成功时继续截取可见像素并本地上传。
+- 站外图片自动定位失败时直接进入手动框选，不再把第三方图片网址发送给 StyleSnap。
+
 ## 3.0.3
 
 - 截图前确认原标签仍在前台，避免快速切换标签时误截其他页面。

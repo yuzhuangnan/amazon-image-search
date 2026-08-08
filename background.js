@@ -219,22 +219,10 @@ async function searchAnyImage(info, tab) {
     return;
   }
 
-  if (isPublicImageUrl(imageUrl)) {
-    await searchPublicImage(imageUrl);
-    return;
-  }
-
   // Chrome cannot expose a reliable element rectangle for some iframe/canvas
-  // cases. Starting the existing selection tool still lets the user search it.
+  // cases. Never hand a third-party image URL to StyleSnap: starting the
+  // existing selection tool lets the user explicitly frame visible pixels.
   await startCapture(tab);
-}
-
-function isPublicImageUrl(imageUrl) {
-  try {
-    return ["http:", "https:"].includes(new URL(imageUrl).protocol);
-  } catch {
-    return false;
-  }
 }
 
 function isAmazonImageUrl(imageUrl) {

@@ -2,7 +2,7 @@
 
 一个适用于桌面版 Chrome 和 Edge 的浏览器扩展。看到商品图片时，可以直接通过右键菜单、框选截图或剪贴板图片，在 Amazon StyleSnap 中查找相似商品，无需先下载图片。
 
-[![Version](https://img.shields.io/badge/version-3.0.3-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.0.4-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > 本扩展不是 Amazon 官方产品，也不受 Amazon 赞助或认可。Amazon 和 StyleSnap 是其各自权利人的商标或服务名称。
@@ -19,16 +19,16 @@
 
 网页图片会根据来源选择合适的处理方式：
 
-- Amazon CDN 等可直接访问的图片，使用公开图片网址快速搜索；
+- 只有 Amazon 图片 CDN 使用公开图片网址快速搜索；
 - 普通站外图片、`blob:`、`data:`、临时签名或登录后可见图片，会在本地截取可见内容后上传；
-- 无法可靠识别的跨域 iframe、Canvas 或视频画面，会进入手动框选模式；
+- 站外图片自动定位失败，或遇到无法可靠识别的跨域 iframe、Canvas、视频画面时，会进入手动框选模式，不会把站外图片网址交给 Amazon；
 - 截图和剪贴板图片会暂存在扩展本地存储中，成功交接后立即删除，异常残留会安排在约 30 分钟后清理。
 
 ## 安装
 
 ### 下载发行版安装包
 
-1. 从 [GitHub Releases](https://github.com/yuzhuangnan/amazon-image-search/releases/latest) 下载 `amazon-image-search-v3.0.3-stable.zip`，也可以使用[直接下载链接](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.0.3/amazon-image-search-v3.0.3-stable.zip)。
+1. 从 [GitHub Releases](https://github.com/yuzhuangnan/amazon-image-search/releases/latest) 下载 `amazon-image-search-v3.0.4-stable.zip`，也可以使用[直接下载链接](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.0.4/amazon-image-search-v3.0.4-stable.zip)。
 2. 解压安装包。
 3. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
 4. 开启“开发者模式”。
@@ -53,7 +53,7 @@ git clone https://github.com/yuzhuangnan/amazon-image-search.git
 2. 选择“在 Amazon 找相似商品”。
 3. 扩展会打开 Amazon StyleSnap 并交接图片。
 
-若自动定位失败，扩展会回退到图片网址搜索或手动框选。
+Amazon CDN 图片会使用原图网址快速搜索。其他站外图片若自动定位失败，扩展会直接进入手动框选。
 
 ### 框选截图
 

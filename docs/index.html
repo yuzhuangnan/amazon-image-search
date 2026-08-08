@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图片找同款 for Amazon - 隐私政策</title>
+  <meta name="description" content="图片找同款 for Amazon 浏览器扩展隐私政策">
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; color: #202124; background: #f7f8fa; line-height: 1.75; }
+    main { max-width: 820px; margin: 48px auto; padding: 40px 48px; background: #fff; border: 1px solid #e3e6eb; border-radius: 16px; box-shadow: 0 8px 30px rgba(32,33,36,.06); }
+    h1 { margin-top: 0; font-size: 2rem; }
+    h2 { margin-top: 2rem; padding-top: .5rem; border-top: 1px solid #eceff3; }
+    h3 { margin-top: 1.5rem; }
+    a { color: #0b57d0; }
+    code { padding: .1em .35em; border-radius: 4px; background: #f1f3f4; }
+    .date { color: #5f6368; }
+    @media (max-width: 700px) { main { margin: 0; padding: 28px 20px; border: 0; border-radius: 0; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>隐私政策</h1>
+  <p class="date">生效及最后更新日期：2026 年 8 月 1 日</p>
+  <p>本隐私政策适用于浏览器扩展“图片找同款 for Amazon”（以下简称“本扩展”），说明本扩展在用户主动发起图片搜索时如何处理信息。</p>
+
+  <h2>一、核心原则</h2>
+  <p>本扩展只为一个明确目的处理图片：将用户主动选择的网页图片、网页可见区域截图或剪贴板图片交给 Amazon StyleSnap，以查找相似商品。</p>
+  <p>本扩展不提供开发者自有的图片处理服务器，不投放广告，不出售用户数据，也不会为了广告、画像、信用评估或与图片搜索无关的目的处理信息。</p>
+
+  <h2>二、处理的信息</h2>
+  <ol>
+    <li><strong>网页图片信息：</strong>用户主动右键选择的图片网址，以及为定位该图片而临时读取的当前网页可见内容和元素位置。</li>
+    <li><strong>网页截图：</strong>用户主动框选的当前标签页可见区域，或用户主动选择的网页图片在屏幕上的可见像素。</li>
+    <li><strong>剪贴板图片：</strong>仅在用户选择“读取剪贴板图片并在 Amazon 找相似”后读取的图片数据。</li>
+    <li><strong>临时处理信息：</strong>图片来源类型、处理状态、随机生成的本地任务标识及创建时间，用于在浏览器标签页之间完成一次图片交接和清理任务。</li>
+  </ol>
+  <p>本扩展不以收集为目的读取或保存用户的浏览历史、账号密码、身份验证 Cookie、付款信息、通讯录、精确位置或个人资料。</p>
+
+  <h2>三、处理方式和用途</h2>
+  <h3>1. 公开图片网址搜索</h3>
+  <p>只有当图片由 Amazon 图片 CDN 托管时，本扩展才会把用户选择的图片网址作为 Amazon StyleSnap 查询参数发送给 Amazon。如果图片网址包含嵌入式用户名或密码，本扩展会拒绝发送，并提示用户改用截图搜索。</p>
+  <h3>2. 截图与网页图片搜索</h3>
+  <p>对于普通站外图片、<code>blob:</code>、<code>data:</code>、临时签名、登录后可见图片或用户主动框选的区域，本扩展会在设备本地截取并裁剪当前标签页的可见像素，必要时缩小图片，然后交给 Amazon StyleSnap 的图片上传控件。站外图片自动定位失败时，本扩展会启动手动框选，不会把站外图片网址作为查询参数发送给 Amazon。</p>
+  <h3>3. 剪贴板图片搜索</h3>
+  <p>本扩展只在用户主动触发剪贴板搜索后读取剪贴板中的图片。超过 25 MB 的原图会被拒绝；可处理的图片会在本地转换为 JPEG，并在需要时缩小到最长边不超过 2500 像素。处理后仍过大的图片会被拒绝。</p>
+
+  <h2>四、信息传输和第三方</h2>
+  <p>完成用户发起的图片搜索需要把 Amazon 图片 CDN 的图片网址，或用户选择的网页截图、网页图片可见像素或剪贴板图片传输给 Amazon。</p>
+  <p>这些信息直接从用户的浏览器交给 Amazon StyleSnap，不经过开发者自有服务器，也不上传至开发者控制的第三方图床。</p>
+  <p>Amazon 收到信息后的处理适用 Amazon 自身的服务条款和隐私政策。本扩展无法控制 Amazon 的搜索结果、可用地区、账号要求、保存期限或后续处理方式。用户可在发起搜索前查阅 <a href="https://www.amazon.com/privacy">Amazon 隐私声明</a>。</p>
+  <p>除上述为完成用户主动请求所必需的 Amazon 传输外，开发者不会向其他第三方出售、出租或共享这些图片用于广告或营销。</p>
+
+  <h2>五、本地存储和保留期限</h2>
+  <p>截图和剪贴板图片可能暂存在浏览器扩展的本地存储中，以便在原网页与 Amazon StyleSnap 标签页之间完成交接。</p>
+  <ul>
+    <li>图片成功交给 Amazon 后，本扩展会立即删除对应的本地临时记录；</li>
+    <li>处理失败、页面关闭或流程中断时，异常残留会安排在创建后约 30 分钟清理；</li>
+    <li>如果浏览器关闭、设备休眠或系统延迟扩展计时器，清理会在浏览器恢复运行后补做；</li>
+    <li>本扩展不会把这些临时记录同步到开发者服务器。</li>
+  </ul>
+
+  <h2>六、浏览器权限</h2>
+  <ul>
+    <li><code>contextMenus</code>：显示网页图片、框选截图和剪贴板图片三种搜图入口；</li>
+    <li><code>activeTab</code>：仅在用户主动触发后访问当前标签页；</li>
+    <li><code>scripting</code>：在当前标签页临时运行图片定位或截图框选界面；</li>
+    <li><code>clipboardRead</code>：仅在用户主动选择剪贴板搜索后读取图片；</li>
+    <li><code>storage</code>：在跳转到 Amazon 期间临时保存待处理图片和任务状态；</li>
+    <li><code>unlimitedStorage</code>：避免较大截图或短时间连续处理图片时超过较小的默认本地存储限额；</li>
+    <li><code>alarms</code>：安排清理超过保留时间的临时图片记录；</li>
+    <li><code>https://www.amazon.com/*</code>：在 Amazon StyleSnap 页面中寻找图片上传控件并交接用户选择的图片。</li>
+  </ul>
+  <p>本扩展不会下载或执行远程 JavaScript。扩展逻辑均包含在安装包中。</p>
+
+  <h2>七、用户的选择和控制</h2>
+  <p>本扩展不会在后台自动扫描或上传图片。用户必须通过右键菜单或自行配置的快捷键主动触发功能。</p>
+  <p>用户可以不触发相关功能、拒绝剪贴板读取权限、改用网页图片或框选截图，并可随时停用或卸载本扩展、修改或清除快捷键。</p>
+
+  <h2>八、信息安全</h2>
+  <p>本扩展尽量减少处理范围，仅处理用户主动选择的图片及完成交接所需的临时信息，并使用 HTTPS Amazon 页面传输图片。本扩展不承诺互联网传输或第三方服务绝对安全。</p>
+
+  <h2>九、儿童隐私</h2>
+  <p>本扩展不以儿童为目标，也不会有意收集儿童的个人信息。如果用户认为本扩展处理了不应处理的信息，可通过下方联系方式提出问题。</p>
+
+  <h2>十、政策变更</h2>
+  <p>如果本扩展的功能、权限或数据处理方式发生实质变化，本政策会同步更新生效日期及相关说明。涉及新的数据处理用途时，将在发布前完成必要披露。</p>
+
+  <h2>十一、联系方式</h2>
+  <p>如有问题，可通过 <a href="https://github.com/yuzhuangnan/amazon-image-search/issues">GitHub Issues</a> 联系开发者。</p>
+  <p>本扩展不是 Amazon 官方产品，也不受 Amazon 赞助或认可。Amazon 和 StyleSnap 是其各自权利人的商标或服务名称。</p>
+</main>
+</body>
+</html>

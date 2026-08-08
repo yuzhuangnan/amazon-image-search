@@ -1,7 +1,7 @@
 # Chrome 网上应用店上线指南
 
-本指南适用于 V3.0.3。提交商店时使用
-`amazon-image-search-v3.0.3-store.zip`；本地测试可使用普通安装包。
+本指南适用于 V3.0.4。提交商店时使用
+`amazon-image-search-v3.0.4-store.zip`；本地测试可使用普通安装包。
 
 ## 1. 注册开发者账号
 
@@ -37,7 +37,7 @@ Google 提醒开发者账号邮箱创建后不能直接更换，因此建议使�
 ## 3. 上传安装包
 
 1. 在开发者控制台点击“Add new item / 添加新项目”。
-2. 上传 `amazon-image-search-v3.0.3-store.zip`。
+2. 上传 `amazon-image-search-v3.0.4-store.zip`。
 3. 该 ZIP 的根目录直接包含 `manifest.json`，符合商店格式。
 4. 上传成功后进入项目详情页。
 

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工具选品图库</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #202124; background: #f7f8fa; }
+    header { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 54px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+    .brand { display: flex; gap: 13px; align-items: center; font-weight: 750; font-size: 20px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: #f59e0b; }
+    nav { display: flex; gap: 28px; color: #5f6368; font-size: 14px; }
+    main { width: min(1180px, calc(100% - 64px)); margin: 40px auto 70px; }
+    .eyebrow { color: #b66c00; font-size: 13px; font-weight: 750; letter-spacing: .08em; }
+    h1 { margin: 10px 0 8px; font-size: 38px; letter-spacing: -.03em; }
+    .lead { margin: 0 0 28px; color: #6b7280; font-size: 17px; }
+    .grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 18px; }
+    .card { overflow: hidden; border: 1px solid #e5e7eb; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px rgba(17,24,39,.06); }
+    .card.hero { grid-row: span 2; }
+    .photo { height: 230px; background-image: url("demo-tools.png"); background-repeat: no-repeat; background-color: #efece7; }
+    .hero .photo { height: 500px; background-size: auto 100%; background-position: 50% 50%; }
+    .drill .photo { background-size: auto 140%; background-position: 58% 34%; }
+    .holesaw .photo { background-size: auto 150%; background-position: 9% 46%; }
+    .countersink .photo { background-size: auto 155%; background-position: 93% 50%; }
+    .copy { padding: 18px 20px 20px; }
+    .tag { color: #b66c00; font-size: 12px; font-weight: 700; }
+    h2 { margin: 5px 0 7px; font-size: 20px; }
+    p { margin: 0; color: #6b7280; line-height: 1.5; font-size: 14px; }
+    .tip { margin-top: 24px; padding: 14px 18px; border-radius: 12px; color: #4b5563; background: #fff7e6; border: 1px solid #f9d89a; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark">⌕</span>工具选品图库</div>
+    <nav><span>新品</span><span>钻孔工具</span><span>附件</span><span>收藏夹</span></nav>
+  </header>
+  <main>
+    <div class="eyebrow">PRODUCT DISCOVERY</div>
+    <h1>看到喜欢的工具，立即寻找相似商品</h1>
+    <p class="lead">这是用于演示浏览器扩展功能的无品牌商品图库。</p>
+    <section class="grid">
+      <article class="card hero drill">
+        <div class="photo"></div>
+        <div class="copy"><span class="tag">推荐工具</span><h2>紧凑型无绳电钻</h2><p>适合日常钻孔与紧固作业的通用工具。</p></div>
+      </article>
+      <article class="card holesaw">
+        <div class="photo"></div>
+        <div class="copy"><span class="tag">开孔工具</span><h2>双金属开孔器套装</h2></div>
+      </article>
+      <article class="card countersink">
+        <div class="photo"></div>
+        <div class="copy"><span class="tag">木工附件</span><h2>限位沉孔钻套装</h2></div>
+      </article>
+      <article class="card drill">
+        <div class="photo"></div>
+        <div class="copy"><span class="tag">动力工具</span><h2>无绳钻孔系统</h2></div>
+      </article>
+      <article class="card countersink">
+        <div class="photo"></div>
+        <div class="copy"><span class="tag">精密加工</span><h2>深度可调沉孔钻</h2></div>
+      </article>
+    </section>
+    <div class="tip">演示提示：在商品图片上点击右键，或使用框选截图、剪贴板图片搜索。</div>
+  </main>
+</body>
+</html>

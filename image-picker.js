@@ -1,4 +1,5 @@
 (() => {
+  const msg = (key, fallback) => chrome.i18n.getMessage(key) || fallback;
   const HINT_ID = "amazon-image-search-picker-hint";
   window.__amazonImageSearchPickerCleanup?.();
   window.__amazonImageSearchCaptureCleanup?.();
@@ -8,7 +9,10 @@
 
   const hint = document.createElement("div");
   hint.id = HINT_ID;
-  hint.textContent = "点击要搜索的图片 · 点到非图片区域将进入框选 · Esc 取消";
+  hint.textContent = msg(
+    "pickerHint",
+    "点击要搜索的图片 · 点到非图片区域将进入框选 · Esc 取消"
+  );
   document.documentElement.appendChild(hint);
   let target = null;
   const timeoutId = window.setTimeout(() => cleanup(), 30000);

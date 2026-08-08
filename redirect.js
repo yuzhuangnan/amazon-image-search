@@ -13,7 +13,9 @@ if (parsed?.origin === "https://www.amazon.com") {
     window.requestAnimationFrame(() => location.replace(parsed.href));
   });
 } else {
-  document.querySelector("h1").textContent = "跳转地址无效";
-  document.querySelector("p").textContent = "请关闭此页面并重新操作。";
+  document.querySelector("h1").textContent =
+    chrome.i18n.getMessage("invalidRedirectHeading") || "跳转地址无效";
+  document.querySelector("p").textContent =
+    chrome.i18n.getMessage("invalidRedirectMessage") || "请关闭此页面并重新操作。";
   document.querySelector(".spinner").hidden = true;
 }

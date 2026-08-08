@@ -1,4 +1,5 @@
 (() => {
+  const msg = (key, fallback) => chrome.i18n.getMessage(key) || fallback;
   const ROOT_ID = "amazon-image-search-capture-root";
   window.__amazonImageSearchCaptureCleanup?.();
   window.__amazonImageSearchPickerCleanup?.();
@@ -7,11 +8,11 @@
   const root = document.createElement("div");
   root.id = ROOT_ID;
   root.innerHTML = `
-    <div class="ais-capture-hint">拖动鼠标框选区域 · Esc 取消</div>
+    <div class="ais-capture-hint">${msg("captureHint", "拖动鼠标框选区域 · Esc 取消")}</div>
     <div class="ais-capture-selection" hidden></div>
     <div class="ais-capture-actions" hidden>
-      <button type="button" data-action="cancel">取消</button>
-      <button type="button" data-action="confirm">确认并搜索</button>
+      <button type="button" data-action="cancel">${msg("cancel", "取消")}</button>
+      <button type="button" data-action="confirm">${msg("confirmSearch", "确认并搜索")}</button>
     </div>
   `;
   document.documentElement.appendChild(root);

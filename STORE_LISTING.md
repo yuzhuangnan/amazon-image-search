@@ -1,4 +1,6 @@
-# Chrome 网上应用店上架资料
+# Chrome / Edge 插件商店上架资料（中英文）
+
+## 简体中文 / Chinese (Simplified)
 
 ## 名称
 
@@ -73,3 +75,65 @@ StyleSnap，以查找相似商品。
 6. 在 `chrome://extensions/shortcuts` 中可为三个功能自行设置快捷键；默认均为空。
 
 不需要开发者提供测试账号。部分地区可能需要审核人员自行登录 Amazon。
+
+---
+
+## English
+
+### Name
+
+Find Similar Images for Amazon
+
+### Short description
+
+Find similar Amazon products from a webpage image, selected screen area, or clipboard image.
+
+### Detailed description
+
+Find similar products without downloading the source image first.
+
+Main features:
+
+- Right-click a webpage image and choose “Find similar products on Amazon”.
+- Use a public image URL only when the image is hosted on an Amazon image CDN.
+- Capture and upload visible pixels locally for other third-party, protected, Blob, Data URL, or sign-in-only images.
+- Manually select any visible page area.
+- Search with an image the user explicitly copied to the clipboard.
+- Images do not pass through the developer's server or a third-party image host.
+- Check every user-initiated search and display a specific reason if Amazon does not accept or process the image.
+
+Amazon StyleSnap controls results, regional availability, and processing speed. The experience can change with account, region, or Amazon page updates.
+
+This extension is not an official Amazon product and is not sponsored or endorsed by Amazon.
+
+### Single purpose
+
+After an explicit user action, send the selected webpage image, visible page capture, or clipboard image to Amazon StyleSnap to find similar products.
+
+### Permission summary
+
+- `contextMenus`: show the three image-search actions.
+- `activeTab` and `scripting`: locate an image or display the area-selection overlay only after a user action.
+- `clipboardRead`: read an image only after the user selects clipboard search.
+- `storage` and `unlimitedStorage`: temporarily retain a local image during the Amazon handoff; successful handoffs are deleted and interrupted records are scheduled for cleanup after about 30 minutes.
+- `alarms`: schedule cleanup of interrupted temporary-image records.
+- `https://www.amazon.com/*`: hand the user-selected local image to Amazon's StyleSnap upload control and detect whether processing starts.
+
+### Privacy disclosure
+
+The extension processes website content and user-provided clipboard images only to complete a user-initiated image search. An Amazon CDN image URL or the image itself is transmitted to Amazon StyleSnap. No image passes through a developer-operated server. Data is not sold or used for advertising, marketing, credit assessment, or unrelated purposes. The extension does not download or execute remote JavaScript.
+
+Privacy policy:
+
+<https://github.com/yuzhuangnan/amazon-image-search/blob/main/PRIVACY.md>
+
+### Reviewer instructions
+
+1. Open any regular HTTPS webpage.
+2. Right-click an image and choose “Find similar products on Amazon”.
+3. The extension opens Amazon StyleSnap and hands off the image.
+4. Right-click a blank page area to test “Capture an area and search Amazon”.
+5. Copy an image to test “Search Amazon with a clipboard image”.
+6. Optional shortcuts for all three features can be assigned at `chrome://extensions/shortcuts`; none are assigned by default.
+
+No developer test account is required. Reviewers in some regions may need to sign in to Amazon themselves.

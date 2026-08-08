@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "图片找同款 for Amazon",
-  "description": "右键搜索任意网页图片，也可框选截图或读取剪贴板图片，通过 Amazon StyleSnap 查找相似商品。",
-  "version": "3.0.4",
+  "name": "__MSG_extensionName__",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "zh_CN",
+  "version": "3.0.5",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -26,19 +27,19 @@
   },
   "commands": {
     "search-page-image": {
-      "description": "选择网页图片并搜索相似商品"
+      "description": "__MSG_commandSearchPageImage__"
     },
     "capture-search": {
-      "description": "框选截图并搜索相似商品"
+      "description": "__MSG_commandCaptureSearch__"
     },
     "clipboard-search": {
-      "description": "读取剪贴板图片并搜索相似商品"
+      "description": "__MSG_commandClipboardSearch__"
     }
   },
   "content_scripts": [
     {
       "matches": [
-        "https://www.amazon.com/stylesnap*"
+        "https://www.amazon.com/*"
       ],
       "js": [
         "amazon-upload.js"

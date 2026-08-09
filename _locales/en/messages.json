@@ -1,6 +1,6 @@
 {
   "extensionName": { "message": "Find Similar Images for Amazon" },
-  "extensionDescription": { "message": "Find similar products with Amazon StyleSnap from a webpage image, a selected screen area, or a clipboard image." },
+  "extensionDescription": { "message": "Find similar products in the current or preferred Amazon marketplace from a webpage, capture, or clipboard image." },
   "commandSearchPageImage": { "message": "Select a webpage image and find similar products" },
   "commandCaptureSearch": { "message": "Select a screen area and find similar products" },
   "commandClipboardSearch": { "message": "Find similar products from a clipboard image" },
@@ -22,5 +22,11 @@
   "redirectHeading": { "message": "Image search started" },
   "redirectMessage": { "message": "Opening Amazon to find similar products…" },
   "invalidRedirectHeading": { "message": "Invalid redirect address" },
-  "invalidRedirectMessage": { "message": "Close this page and try again." }
+  "invalidRedirectMessage": { "message": "Close this page and try again." },
+  "optionsTitle": { "message": "Amazon marketplace settings" },
+  "optionsHeading": { "message": "Amazon marketplace for image search" },
+  "optionsDescription": { "message": "Actions on an Amazon page use that marketplace. Searches from other sites use the setting below." },
+  "optionsLabel": { "message": "Default marketplace for other sites" },
+  "save": { "message": "Save" },
+  "optionsSaved": { "message": "Saved." }
 }

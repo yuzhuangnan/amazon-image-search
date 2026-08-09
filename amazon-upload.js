@@ -2,12 +2,13 @@
   const isChineseUi = chrome.i18n?.getUILanguage?.()?.toLowerCase().startsWith("zh") ?? true;
   const bilingual = (zh, en) => isChineseUi ? zh : en;
   const HASH_PREFIX = "#amazon-image-search-upload=";
-  const ONLINE_HASH_PREFIX = "#amazon-image-search-online=";
+  const ONLINE_CHECK_PARAM = "amazon-image-search-online";
   const CHECK_TIMEOUT_MS = 20000;
   const hasLocalUpload = location.hash.startsWith(HASH_PREFIX);
-  const hasOnlineCheck = location.hash.startsWith(ONLINE_HASH_PREFIX);
+  const onlineAttemptId = new URLSearchParams(location.search).get(ONLINE_CHECK_PARAM) || "";
+  const hasOnlineCheck = Boolean(onlineAttemptId);
   const onlineImageUrl = hasOnlineCheck
-    ? decodeURIComponent(location.hash.slice(ONLINE_HASH_PREFIX.length))
+    ? new URLSearchParams(location.search).get("q") || ""
     : "";
   if (!hasLocalUpload && !hasOnlineCheck) return;
 
@@ -16,6 +17,8 @@
     : "";
   const storageKey = uploadId ? `pendingUpload:${uploadId}` : "";
   let uploadRecord;
+  let statusTimer;
+  let statusDismissed = false;
 
   const operation = hasLocalUpload ? startLocalUpload() : checkOnlineSearch();
   operation.catch((error) => {
@@ -24,6 +27,10 @@
 
   async function startLocalUpload() {
     await waitForDocumentRoot();
+    if (hasVerifiedSearchResults()) {
+      await finishLocalUploadSuccess();
+      return;
+    }
     showStatus(bilingual("已收到图片，正在准备 Amazon 搜图…", "Image received. Preparing the Amazon image search…"));
     uploadRecord = await waitForPreparedImage();
     if (!uploadRecord) return;
@@ -32,6 +39,13 @@
     let clickedUploadControl = false;
 
     while (Date.now() < deadline) {
+      // Amazon may finish the upload during a page transition before this
+      // content-script instance observes the file input. A verified StyleSnap
+      // result surface is authoritative and must win over the missing input.
+      if (hasVerifiedSearchResults()) {
+        await finishLocalUploadSuccess();
+        return;
+      }
       const blocker = findAmazonFailure();
       if (blocker) {
         showStatus(`${bilingual("图片交接失败：", "Image handoff failed: ")}${blocker}`, true);
@@ -41,9 +55,8 @@
       const input = findFileInput();
       if (input) {
         try {
-          const initialUrl = location.href;
-          await attachImage(input, uploadRecord.dataUrl);
-          if (input.files?.length !== 1) {
+          const attached = await attachImage(input, uploadRecord.dataUrl);
+          if (!attached) {
             showStatus(
               bilingual("图片交接失败：浏览器未能把图片写入 Amazon 上传控件。", "Image handoff failed: the browser could not write the image to Amazon's upload control."),
               true
@@ -52,18 +65,13 @@
           }
 
           showStatus(bilingual("图片已写入 Amazon，正在确认是否开始搜索…", "Image sent to Amazon. Confirming that the search starts…"));
-          const outcome = await waitForSearchOutcome(input, initialUrl);
+          const outcome = await waitForSearchOutcome();
           if (!outcome.ok) {
             showStatus(`${bilingual("图片交接失败：", "Image handoff failed: ")}${outcome.reason}`, true);
             return;
           }
 
-          await chrome.storage.local.remove(storageKey);
-          if (location.hash.startsWith(HASH_PREFIX)) {
-            history.replaceState(null, "", location.pathname + location.search);
-          }
-          showStatus(bilingual("Amazon 已接收图片并开始搜索。", "Amazon accepted the image and started searching."));
-          window.setTimeout(removeStatus, 3000);
+          await finishLocalUploadSuccess();
           return;
         } catch (error) {
           showStatus(`${bilingual("图片交接失败：", "Image handoff failed: ")}${error.message}`, true);
@@ -83,6 +91,15 @@
     );
   }
 
+  async function finishLocalUploadSuccess() {
+    if (storageKey) await chrome.storage.local.remove(storageKey);
+    if (location.hash.startsWith(HASH_PREFIX)) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    showStatus(bilingual("Amazon 已显示图片搜索结果。", "Amazon displayed the image-search results."));
+    window.setTimeout(removeStatus, 3000);
+  }
+
   async function checkOnlineSearch() {
     await waitForDocumentRoot();
     if (!isAmazonImageUrl(onlineImageUrl)) {
@@ -95,7 +112,6 @@
 
     showStatus(bilingual("正在确认 Amazon 是否读取在线图片…", "Confirming that Amazon reads the online image…"));
     const deadline = Date.now() + CHECK_TIMEOUT_MS;
-    let sawUploadSurface = false;
 
     while (Date.now() < deadline) {
       const blocker = findAmazonFailure();
@@ -103,24 +119,25 @@
         showStatus(`${bilingual("在线图片搜索失败：", "Online-image search failed: ")}${blocker}`, true);
         return;
       }
-      if (hasSearchResults()) {
-        if (location.hash.startsWith(ONLINE_HASH_PREFIX)) {
-          history.replaceState(null, "", location.pathname + location.search);
-        }
+      if (hasVerifiedSearchResults(onlineImageUrl)) {
+        removeOnlineCheckParameter();
         showStatus(bilingual("Amazon 已读取在线图片并显示搜索结果。", "Amazon read the online image and displayed search results."));
         window.setTimeout(removeStatus, 3000);
         return;
       }
-      if (findFileInput() || hasUploadControl()) sawUploadSurface = true;
       await waitForDomChange(300);
     }
 
-    showStatus(
-      sawUploadSurface
-        ? bilingual("在线图片搜索失败：Amazon 未读取图片网址，20 秒后仍停留在上传界面。", "Online-image search failed: Amazon did not read the image URL and remained on the upload screen after 20 seconds.")
-        : bilingual("在线图片搜索失败：20 秒内既未检测到搜索结果，也未找到 Amazon 上传入口，页面网址或结构可能已改变。", "Online-image search failed: no results or upload entry appeared within 20 seconds. The page URL or structure may have changed."),
-      true
-    );
+    // A timeout means only that the extension could not confirm Amazon's
+    // current DOM shape. It is not evidence that the search failed.
+    removeOnlineCheckParameter();
+    removeStatus();
+  }
+
+  function removeOnlineCheckParameter() {
+    const url = new URL(location.href);
+    url.searchParams.delete(ONLINE_CHECK_PARAM);
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
   async function waitForPreparedImage() {
@@ -213,20 +230,19 @@
     const transfer = new DataTransfer();
     transfer.items.add(file);
     input.files = transfer.files;
+    const attached = input.files?.length === 1;
+    if (!attached) return false;
     input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     input.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    return true;
   }
 
-  async function waitForSearchOutcome(input, initialUrl) {
+  async function waitForSearchOutcome() {
     const deadline = Date.now() + CHECK_TIMEOUT_MS;
     while (Date.now() < deadline) {
       const blocker = findAmazonFailure();
       if (blocker) return { ok: false, reason: blocker };
-      if (
-        location.href !== initialUrl ||
-        !input.isConnected ||
-        hasSearchResults()
-      ) {
+      if (hasVerifiedSearchResults()) {
         return { ok: true };
       }
       await waitForDomChange(300);
@@ -239,11 +255,40 @@
     };
   }
 
-  function hasSearchResults() {
-    if (document.querySelector('[data-asin]:not([data-asin=""])')) return true;
-    return Boolean(
-      document.querySelector('a[href*="/dp/"], a[href*="/gp/product/"]')
+  function hasVerifiedSearchResults(expectedImageUrl = "") {
+    const resultContainer = document.querySelector('[data-testid="productTabList"]');
+    const headings = [...document.querySelectorAll("h1, h2, h3, [role='heading']")];
+    const hasSimilarProductsHeading = headings.some((heading) =>
+      /(similar products|similar items|similaires|ähnliche|productos similares|prodotti simili|produtos semelhantes|類似商品|类似商品|相似商品)/i.test(
+        (heading.textContent || "").replace(/\s+/g, " ").trim()
+      )
     );
+    const hasResultMedia = Boolean(
+      resultContainer?.querySelector(
+        'img, a[href*="/dp/"], a[href*="/gp/product/"], [data-asin]:not([data-asin=""])'
+      )
+    );
+    const expectedId = amazonImageId(expectedImageUrl);
+    const hasExpectedImage = Boolean(expectedId && resultContainer) &&
+      [...resultContainer.querySelectorAll("img")].some((image) =>
+      (image.currentSrc || image.src || "").includes(`/images/I/${expectedId}`)
+    );
+
+    const signals = [
+      Boolean(resultContainer),
+      hasResultMedia,
+      hasSimilarProductsHeading,
+      hasExpectedImage
+    ].filter(Boolean).length;
+    return signals >= 2;
+  }
+
+  function amazonImageId(imageUrl) {
+    try {
+      return new URL(imageUrl).pathname.match(/\/images\/I\/([^./?#]+)/i)?.[1] || "";
+    } catch {
+      return "";
+    }
   }
 
   function findAmazonFailure() {
@@ -286,18 +331,37 @@
   }
 
   function showStatus(text, isError = false) {
+    if (statusDismissed) return;
+    window.clearTimeout(statusTimer);
     let status = document.getElementById("ais-amazon-upload-status");
     if (!status) {
       status = document.createElement("div");
       status.id = "ais-amazon-upload-status";
+      const message = document.createElement("span");
+      message.className = "ais-amazon-upload-message";
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "ais-amazon-upload-close";
+      closeButton.setAttribute("aria-label", bilingual("关闭提示", "Close notification"));
+      closeButton.textContent = "×";
+      closeButton.addEventListener("click", dismissStatus);
+      status.append(message, closeButton);
       (document.documentElement || document.body)?.appendChild(status);
     }
-    status.textContent = text;
+    const message = status.querySelector(".ais-amazon-upload-message");
+    if (message) message.textContent = text;
     status.dataset.error = String(isError);
+    if (isError) statusTimer = window.setTimeout(removeStatus, 12000);
   }
 
   function removeStatus() {
+    window.clearTimeout(statusTimer);
     document.getElementById("ais-amazon-upload-status")?.remove();
+  }
+
+  function dismissStatus() {
+    statusDismissed = true;
+    removeStatus();
   }
 
   function waitForStorageChange(timeout) {

@@ -8,7 +8,7 @@ try {
   parsed = null;
 }
 
-if (parsed?.origin === "https://www.amazon.com") {
+if (normalizeAmazonMarketplace(parsed?.hostname)) {
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => location.replace(parsed.href));
   });

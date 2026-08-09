@@ -21,6 +21,7 @@
 - 对站外、防盗链、Blob、Data URL 或登录后图片自动截图并搜索；
 - 支持手动框选网页可见区域；
 - 支持读取用户主动复制到剪贴板中的图片；
+- 在 Amazon 页面触发时使用当前国家站，站外搜图可自动使用最近站点或固定站点；
 - 图片不经过开发者服务器或第三方图床。
 
 使用前请确保可以正常访问 Amazon.com StyleSnap。搜索结果、可用地区和处理
@@ -44,8 +45,8 @@ StyleSnap，以查找相似商品。
 - `unlimitedStorage`：避免较大截图或短时间连续处理图片时超过本地存储限额；
   临时图片会在成功交接后删除，异常残留会安排在约 30 分钟时清理。浏览器
   关闭或休眠时会在恢复运行后补做。
-- `https://www.amazon.com/*`：在 StyleSnap 页面中把用户选择的本地图片交给
-  Amazon 的上传控件。
+- 支持的 Amazon 国家站：在当前、最近使用或设置指定的国家站中，把用户选择
+  的本地图片交给 Amazon 上传控件并检测是否开始搜索。
 
 ## 数据披露建议
 
@@ -101,6 +102,7 @@ Main features:
 - Search with an image the user explicitly copied to the clipboard.
 - Images do not pass through the developer's server or a third-party image host.
 - Check every user-initiated search and display a specific reason if Amazon does not accept or process the image.
+- Stay on the current Amazon marketplace, or use a recent or fixed marketplace for searches started elsewhere.
 
 Amazon StyleSnap controls results, regional availability, and processing speed. The experience can change with account, region, or Amazon page updates.
 
@@ -117,7 +119,7 @@ After an explicit user action, send the selected webpage image, visible page cap
 - `clipboardRead`: read an image only after the user selects clipboard search.
 - `storage` and `unlimitedStorage`: temporarily retain a local image during the Amazon handoff; successful handoffs are deleted and interrupted records are scheduled for cleanup after about 30 minutes.
 - `alarms`: schedule cleanup of interrupted temporary-image records.
-- `https://www.amazon.com/*`: hand the user-selected local image to Amazon's StyleSnap upload control and detect whether processing starts.
+- Supported Amazon marketplaces: hand the local image to the current, recent, or configured marketplace and detect whether processing starts.
 
 ### Privacy disclosure
 

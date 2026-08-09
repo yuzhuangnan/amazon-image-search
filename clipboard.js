@@ -2,6 +2,7 @@ const message = document.getElementById("message");
 const retry = document.getElementById("retry");
 const spinner = document.querySelector(".spinner");
 const params = new URLSearchParams(location.search);
+const requestedMarketplace = params.get("marketplace");
 const MAX_INPUT_BYTES = 25 * 1024 * 1024;
 const MAX_IMAGE_SIDE = 2500;
 const MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
@@ -40,7 +41,8 @@ async function readClipboardImage() {
     const response = await chrome.runtime.sendMessage({
       type: "QUEUE_LOCAL_IMAGE",
       source: "clipboard",
-      dataUrl
+      dataUrl,
+      marketplace: requestedMarketplace
     });
 
     if (!response?.ok) {

@@ -4,7 +4,7 @@
 
 一个适用于桌面版 Chrome 和 Edge 的浏览器扩展。看到商品图片时，可以直接通过右键菜单、框选截图或剪贴板图片，在 Amazon StyleSnap 中查找相似商品，无需先下载图片。
 
-[![Version](https://img.shields.io/badge/version-3.1.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.3.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > 本扩展不是 Amazon 官方产品，也不受 Amazon 赞助或认可。Amazon 和 StyleSnap 是其各自权利人的商标或服务名称。

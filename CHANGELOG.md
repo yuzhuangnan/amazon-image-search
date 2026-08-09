@@ -2,7 +2,7 @@
 
 本文件记录“图片找同款 for Amazon”的主要版本变化。完整提交历史可在 [GitHub Commits](https://github.com/yuzhuangnan/amazon-image-search/commits/main/) 查看。
 
-## 3.1.0
+## 3.3.0
 
 - Normalize Amazon list-page thumbnail URLs to canonical `m.media-amazon.com/images/I/...jpg` URLs before online StyleSnap search.
 - Replace the fragile URL-fragment online-check marker with a retained query parameter.

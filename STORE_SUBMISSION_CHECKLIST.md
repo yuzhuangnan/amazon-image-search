@@ -83,7 +83,7 @@ Chrome Web Store 和 Microsoft Edge Add-ons 均上传：
 - `storage`：在跳转至 Amazon 期间临时保存待处理图片及一次性任务状态。
 - `unlimitedStorage`：避免较大截图或短时间连续处理图片时超过较小的默认本地存储限额；不是用于长期保存用户图片。
 - `alarms`：安排清理创建超过约 30 分钟的异常残留临时图片。
-- `https://www.amazon.com/*`：仅在 Amazon StyleSnap 页面中寻找图片上传控件并交接用户指定的图片。
+- 支持的 Amazon 国家站：仅在用户当前、最近使用或设置指定的国家站中寻找图片上传控件并交接用户指定的图片。
 
 ## 六、审核测试说明
 

@@ -4,7 +4,7 @@
 
 A desktop Chrome and Edge extension that finds similar products with Amazon StyleSnap. Start from a webpage image, select a visible screen area, or use an image from the clipboard—without downloading it first.
 
-[![Version](https://img.shields.io/badge/version-3.0.5-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.1.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > This extension is not an official Amazon product and is not sponsored or endorsed by Amazon. Amazon and StyleSnap are trademarks or service names of their respective owners.
@@ -17,6 +17,7 @@ A desktop Chrome and Edge extension that finds similar products with Amazon Styl
 - **Custom shortcuts:** Assign a separate keyboard shortcut to each feature; none are assigned by default.
 - **Local temporary processing:** Captures and clipboard images do not pass through the developer's server or a third-party image host.
 - **Active failure detection:** Every search checks whether Amazon accepted the image and started searching. A specific reason is shown for the current failure; no status history is stored.
+- **Marketplace-aware search:** Actions on an Amazon page stay on that marketplace. Searches from other sites can use the recent marketplace automatically or a fixed marketplace selected in extension settings.
 
 ## How it works
 
@@ -25,9 +26,18 @@ A desktop Chrome and Edge extension that finds similar products with Amazon Styl
 - If the extension cannot locate a third-party image—or encounters a cross-origin iframe, canvas, or video—it starts manual area capture instead of sending the third-party URL to Amazon.
 - Captures and clipboard images are stored temporarily in extension-local storage, deleted after handoff, and scheduled for cleanup after about 30 minutes if an error interrupts the flow.
 
+The target is chosen in this order: the current Amazon page, a marketplace fixed in settings, the most recently used Amazon marketplace, and the browser region. The US store is the final fallback. Open **Extension options** from the browser's extension manager to change this behavior. Search entry points can differ between marketplaces, so the extension reports a failure instead of silently switching stores.
+
+## Install from a browser store
+
+- [Chrome Web Store: Image Search for Amazon](https://chromewebstore.google.com/detail/mdblocedlglimbgfngdmoahedmpmhplb)
+- Microsoft Edge Add-ons: the current submission is still under review, so Microsoft has not issued a public listing URL yet. This README will link it after approval (Store ID: `0RDCKCX9C6W2`).
+
+Store installations update automatically after a new version is approved. To test the newest release immediately, use the GitHub package below.
+
 ## Install the release package
 
-1. Download `amazon-image-search-v3.0.5-stable.zip` from [GitHub Releases](https://github.com/yuzhuangnan/amazon-image-search/releases/latest), or use the [direct download link](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.0.5/amazon-image-search-v3.0.5-stable.zip).
+1. Download the latest stable package from [GitHub Releases](https://github.com/yuzhuangnan/amazon-image-search/releases/latest).
 2. Extract the ZIP.
 3. Open `chrome://extensions/` in Chrome or `edge://extensions/` in Edge.
 4. Turn on **Developer mode**.

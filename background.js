@@ -1,9 +1,10 @@
+importScripts("marketplaces.js");
+
 const MENU_IMAGE = "amazon-search-image";
 const MENU_CAPTURE = "amazon-capture-search";
 const MENU_CLIPBOARD = "amazon-clipboard-search";
-const STYLESNAP_URL = "https://www.amazon.com/stylesnap";
 const UPLOAD_HASH = "#amazon-image-search-upload=";
-const ONLINE_CHECK_HASH = "#amazon-image-search-online=";
+const ONLINE_CHECK_PARAM = "amazon-image-search-online";
 const isChineseUi = chrome.i18n.getUILanguage().toLowerCase().startsWith("zh");
 const bilingual = (zh, en) => isChineseUi ? zh : en;
 const localized = (key, zh) => chrome.i18n.getMessage(key) || zh;
@@ -48,7 +49,7 @@ chrome.contextMenus?.onClicked?.addListener?.((info, tab) => {
   } else if (info.menuItemId === MENU_CAPTURE) {
     runUserAction(() => startCapture(tab), bilingual("无法启动截图工具。", "Unable to start the capture tool."));
   } else if (info.menuItemId === MENU_CLIPBOARD) {
-    runUserAction(openClipboardReader, bilingual("无法打开剪贴板读取页。", "Unable to open the clipboard reader."));
+    runUserAction(() => openClipboardReader(tab), bilingual("无法打开剪贴板读取页。", "Unable to open the clipboard reader."));
   }
 });
 
@@ -65,7 +66,8 @@ if (chrome.commands?.onCommand?.addListener) {
 
     runUserAction(async () => {
       if (command === "clipboard-search") {
-        await openClipboardReader();
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        await openClipboardReader(tab);
         return;
       }
       const [tab] = await chrome.tabs.query({
@@ -78,8 +80,11 @@ if (chrome.commands?.onCommand?.addListener) {
   });
 }
 
-async function openClipboardReader() {
-  await chrome.tabs.create({ url: chrome.runtime.getURL("clipboard.html") });
+async function openClipboardReader(tab) {
+  const marketplace = await resolveMarketplace(tab?.url);
+  const url = new URL(chrome.runtime.getURL("clipboard.html"));
+  url.searchParams.set("marketplace", marketplace);
+  await chrome.tabs.create({ url: url.href });
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -94,7 +99,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message?.type === "QUEUE_LOCAL_IMAGE") {
-    queueLocalImage(message.dataUrl, message.source, sender.tab?.id)
+    queueLocalImage(message.dataUrl, message.source, sender.tab?.id, message.marketplace)
       .then(() => sendResponse({ ok: true }))
       .catch((error) => sendResponse({ ok: false, error: error.message }));
     return true;
@@ -182,18 +187,28 @@ async function runSmartFallback(fallback = {}) {
 
 async function searchAnyImage(info, tab) {
   const imageUrl = info.srcUrl || "";
+  const marketplace = await resolveMarketplace(tab?.url);
 
   // Amazon's own CDN can be handed to StyleSnap directly. It is faster than
   // taking a screenshot and does not suffer from third-party hotlink rules.
   if (isAmazonImageUrl(imageUrl)) {
-    await searchPublicImage(imageUrl);
+    const normalizedImageUrl = normalizeAmazonProductImageUrl(imageUrl);
+    if (normalizedImageUrl) {
+      await searchPublicImage(normalizedImageUrl, marketplace);
+      return;
+    }
+    await searchVisibleImageLocally(imageUrl, tab, info.frameId ?? 0);
     return;
   }
 
+  await searchVisibleImageLocally(imageUrl, tab, info.frameId ?? 0);
+}
+
+async function searchVisibleImageLocally(imageUrl, tab, frameId = 0, reuseTabId) {
   // For every other standard webpage image, crop the pixels that the user can
   // actually see. This also works for blob/data URLs, signed URLs, login-only
   // images and sites that block Amazon's servers from fetching their images.
-  if (tab?.id && /^https?:/i.test(tab.url || "") && (info.frameId ?? 0) === 0) {
+  if (tab?.id && /^https?:/i.test(tab.url || "") && frameId === 0) {
     try {
       const [{ result: selection } = {}] = await chrome.scripting.executeScript({
         target: { tabId: tab.id, frameIds: [0] },
@@ -206,9 +221,10 @@ async function searchAnyImage(info, tab) {
           selection.rect,
           selection.viewport,
           tab,
-          "right-click-image"
+          "right-click-image",
+          reuseTabId
         );
-        return;
+        return "local-upload";
       }
     } catch {
       // Continue to the public URL or manual-selection fallback below.
@@ -218,15 +234,16 @@ async function searchAnyImage(info, tab) {
   // A rectangle reported by a cross-origin iframe is relative to that frame,
   // not the top-level screenshot. Avoid guessing or sending a possibly private
   // iframe URL to Amazon; let the user explicitly frame the visible pixels.
-  if ((info.frameId ?? 0) !== 0) {
+  if (frameId !== 0) {
     await startCapture(tab);
-    return;
+    return "manual-capture";
   }
 
   // Chrome cannot expose a reliable element rectangle for some iframe/canvas
   // cases. Never hand a third-party image URL to StyleSnap: starting the
   // existing selection tool lets the user explicitly frame visible pixels.
   await startCapture(tab);
+  return "manual-capture";
 }
 
 function isAmazonImageUrl(imageUrl) {
@@ -243,7 +260,19 @@ function isAmazonImageUrl(imageUrl) {
   }
 }
 
-async function searchPublicImage(imageUrl) {
+function normalizeAmazonProductImageUrl(imageUrl) {
+  try {
+    const parsed = new URL(imageUrl);
+    if (!isAmazonImageUrl(parsed.href)) return "";
+    const match = parsed.pathname.match(/\/images\/I\/([^./?#]+)/i);
+    if (!match?.[1]) return "";
+    return `https://m.media-amazon.com/images/I/${match[1]}.jpg`;
+  } catch {
+    return "";
+  }
+}
+
+async function searchPublicImage(imageUrl, marketplace) {
   if (!imageUrl) {
     await openErrorPage(bilingual("没有取得这张图片的网址。", "The image URL could not be obtained."));
     return;
@@ -266,14 +295,17 @@ async function searchPublicImage(imageUrl) {
     return;
   }
 
-  const targetUrl =
-    `${STYLESNAP_URL}?q=${encodeURIComponent(parsedUrl.href)}` +
-    `${ONLINE_CHECK_HASH}${encodeURIComponent(parsedUrl.href)}`;
+  const attemptId = crypto.randomUUID();
+  const targetUrl = new URL(stylesnapUrl(marketplace));
+  targetUrl.searchParams.set("q", parsedUrl.href);
+  // Amazon removes URL fragments during startup, so the handoff marker must
+  // be a query parameter. Unknown query parameters are retained by StyleSnap.
+  targetUrl.searchParams.set(ONLINE_CHECK_PARAM, attemptId);
   await chrome.tabs.create({
     url:
       chrome.runtime.getURL("redirect.html") +
       "?target=" +
-      encodeURIComponent(targetUrl)
+      encodeURIComponent(targetUrl.href)
   });
 }
 
@@ -324,7 +356,7 @@ async function captureSelection(message, tab) {
   await captureRectAndSearch(rect, viewport, tab, "capture");
 }
 
-async function captureRectAndSearch(rect, viewport, tab, source) {
+async function captureRectAndSearch(rect, viewport, tab, source, reuseTabId) {
   if (!tab?.id || !tab?.windowId) {
     throw new Error(bilingual("无法确定要截图的窗口。", "Unable to identify the window to capture."));
   }
@@ -342,7 +374,7 @@ async function captureRectAndSearch(rect, viewport, tab, source) {
   const screenshot = await chrome.tabs.captureVisibleTab(tab.windowId, {
     format: "png"
   });
-  const pending = await prepareLocalImageUpload(source);
+  const pending = await prepareLocalImageUpload(source, reuseTabId, tab.url);
 
   try {
     const blob = await (await fetch(screenshot)).blob();
@@ -495,7 +527,7 @@ function locateVisibleImage(sourceUrl) {
   };
 }
 
-async function queueLocalImage(dataUrl, source = "local", reuseTabId) {
+async function queueLocalImage(dataUrl, source = "local", reuseTabId, requestedMarketplace) {
   if (!/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(dataUrl || "")) {
     throw new Error(bilingual("剪贴板中没有可用的 PNG、JPEG、WebP 或 GIF 图片。", "The clipboard does not contain a usable PNG, JPEG, WebP, or GIF image."));
   }
@@ -503,11 +535,11 @@ async function queueLocalImage(dataUrl, source = "local", reuseTabId) {
     throw new Error(bilingual("图片处理后仍然过大，请先缩小图片或改用框选截图。", "The processed image is still too large. Resize it or use area capture."));
   }
 
-  const pending = await prepareLocalImageUpload(source, reuseTabId);
+  const pending = await prepareLocalImageUpload(source, reuseTabId, undefined, requestedMarketplace);
   await completeLocalImageUpload(pending, dataUrl);
 }
 
-async function prepareLocalImageUpload(source = "local", reuseTabId) {
+async function prepareLocalImageUpload(source = "local", reuseTabId, sourceTabUrl, requestedMarketplace) {
   const id = crypto.randomUUID();
   const storageKey = `pendingUpload:${id}`;
   await chrome.storage.local.set({
@@ -518,7 +550,8 @@ async function prepareLocalImageUpload(source = "local", reuseTabId) {
     }
   });
   await cleanupOldUploads();
-  const targetUrl = `${STYLESNAP_URL}${UPLOAD_HASH}${encodeURIComponent(id)}`;
+  const marketplace = await resolveMarketplace(sourceTabUrl, requestedMarketplace);
+  const targetUrl = `${stylesnapUrl(marketplace)}${UPLOAD_HASH}${encodeURIComponent(id)}`;
   if (reuseTabId) {
     await chrome.tabs.update(reuseTabId, { url: targetUrl });
   } else {
@@ -526,6 +559,34 @@ async function prepareLocalImageUpload(source = "local", reuseTabId) {
   }
 
   return { storageKey, source };
+}
+
+function stylesnapUrl(marketplace) {
+  return `https://${normalizeAmazonMarketplace(marketplace) || "www.amazon.com"}/stylesnap`;
+}
+
+async function resolveMarketplace(sourceUrl, requestedMarketplace) {
+  const requested = normalizeAmazonMarketplace(requestedMarketplace);
+  if (requested) {
+    await chrome.storage.local.set({ lastAmazonMarketplace: requested });
+    return requested;
+  }
+
+  const current = normalizeAmazonMarketplace(sourceUrl);
+  if (current) {
+    await chrome.storage.local.set({ lastAmazonMarketplace: current });
+    return current;
+  }
+
+  const stored = await chrome.storage.local.get([
+    "preferredAmazonMarketplace",
+    "lastAmazonMarketplace"
+  ]);
+  const preferred = normalizeAmazonMarketplace(stored.preferredAmazonMarketplace);
+  if (preferred) return preferred;
+  const recent = normalizeAmazonMarketplace(stored.lastAmazonMarketplace);
+  if (recent) return recent;
+  return marketplaceFromLocale(chrome.i18n.getUILanguage());
 }
 
 async function completeLocalImageUpload(pending, dataUrl) {

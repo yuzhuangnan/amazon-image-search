@@ -4,7 +4,7 @@
 
 一个适用于桌面版 Chrome 和 Edge 的浏览器扩展。看到商品图片时，可以直接通过右键菜单、框选截图或剪贴板图片，在 Amazon StyleSnap 中查找相似商品，无需先下载图片。
 
-[![Version](https://img.shields.io/badge/version-3.0.5-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.1.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > 本扩展不是 Amazon 官方产品，也不受 Amazon 赞助或认可。Amazon 和 StyleSnap 是其各自权利人的商标或服务名称。
@@ -17,6 +17,7 @@
 - **自定义快捷键**：三个功能均可单独设置快捷键，默认不占用任何按键。
 - **本地临时处理**：截图和剪贴板图片不会经过开发者服务器或第三方图床。
 - **主动失效检测**：每次搜图都会检查 Amazon 是否接收图片并开始搜索，失败时显示本次失败的具体原因，不保存检测历史。
+- **国家站自动跟随**：在 Amazon 页面触发时沿用当前国家站；站外搜图可自动使用最近站点，也可在扩展设置中固定目标站点。
 
 ## 工作方式
 
@@ -27,11 +28,23 @@
 - 站外图片自动定位失败，或遇到无法可靠识别的跨域 iframe、Canvas、视频画面时，会进入手动框选模式，不会把站外图片网址交给 Amazon；
 - 截图和剪贴板图片会暂存在扩展本地存储中，成功交接后立即删除，异常残留会安排在约 30 分钟后清理。
 
+目标 Amazon 站点按以下顺序决定：当前 Amazon 页面、设置中固定的站点、最近
+使用的 Amazon 站点、浏览器地区推断结果；仍无法判断时使用美国站。可在扩展
+管理页打开“扩展程序选项”修改设置。不同国家站的搜图入口可能并不一致，扩展
+会报告本次失败原因，不会在未提示的情况下切换到其他站点。
+
 ## 安装
+
+### 从插件商店安装
+
+- [Chrome 网上应用店：图片找同款 for Amazon](https://chromewebstore.google.com/detail/mdblocedlglimbgfngdmoahedmpmhplb)
+- Microsoft Edge 加载项：当前版本仍在审核，Microsoft 尚未生成公开商店网址；审核通过后会在这里补上直达链接（Store ID：`0RDCKCX9C6W2`）。
+
+插件商店版本通过审核后会自动更新；如果需要立即测试最新版本，请使用下面的 GitHub 安装包。
 
 ### 下载发行版安装包
 
-1. 从 [GitHub Releases](https://github.com/yuzhuangnan/amazon-image-search/releases/latest) 下载 `amazon-image-search-v3.0.5-stable.zip`，也可以使用[直接下载链接](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.0.5/amazon-image-search-v3.0.5-stable.zip)。
+1. 从 [GitHub Releases](https://github.com/yuzhuangnan/amazon-image-search/releases/latest) 下载最新稳定安装包。
 2. 解压安装包。
 3. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
 4. 开启“开发者模式”。
@@ -102,7 +115,7 @@ Amazon CDN 图片会使用原图网址快速搜索。其他站外图片若自动
 | `clipboardRead` | 在用户选择剪贴板搜索后读取图片 |
 | `storage` / `unlimitedStorage` | 跳转期间临时保存本地图片 |
 | `alarms` | 安排清理异常残留的临时图片 |
-| `https://www.amazon.com/*` | 将用户选择的本地图片交给 StyleSnap 上传控件 |
+| 支持的 Amazon 国家站 | 将用户选择的本地图片交给目标站点的 StyleSnap 上传控件，并检测是否开始搜索 |
 
 扩展不会收集浏览历史、账号密码、Cookie、付款信息或个人资料，不投放广告，也不出售用户数据。详细说明见 [隐私政策](PRIVACY.md)。
 

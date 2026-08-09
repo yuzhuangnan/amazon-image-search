@@ -2,6 +2,30 @@
 
 本文件记录“图片找同款 for Amazon”的主要版本变化。完整提交历史可在 [GitHub Commits](https://github.com/yuzhuangnan/amazon-image-search/commits/main/) 查看。
 
+## 3.1.0
+
+- Normalize Amazon list-page thumbnail URLs to canonical `m.media-amazon.com/images/I/...jpg` URLs before online StyleSnap search.
+- Replace the fragile URL-fragment online-check marker with a retained query parameter.
+- Confirm online-search success from multiple independent StyleSnap result signals instead of generic Amazon product cards or the upload control alone.
+- Amazon 首页缩略图会先转换为规范的 `m.media-amazon.com/images/I/...jpg` 原图地址，再交给 StyleSnap。
+- 在线检测标记改用 Amazon 会保留的查询参数，不再依赖会被页面删除的 URL 片段。
+- 在线搜索成功改由多个独立的 StyleSnap 结果信号综合确认，不再依赖普通 Amazon 商品卡片或上传控件。
+- 修复 Amazon 已经显示搜索结果时，第二次页面检测仍等待上传控件并在 20 秒后误报失败的问题。
+- 修复在线结果生成期间上传入口短暂存在，导致扩展过早切回原标签页的问题。
+- 删除在线 URL 搜索失败后的自动截图回退；失败时保留当前页面并显示具体原因。
+- 所有 Amazon 搜图状态提示增加手动关闭按钮。
+- 成功检测改为多信号综合判断：StyleSnap 结果区域、结果商品/图片、“相似商品”标题及查询图片匹配任意满足两个即可确认成功，不再把隐藏上传控件作为否决条件。
+- 在线检测超时改为“无法确认”状态：静默关闭提示，不再误报搜索失败；仅 Amazon 明确返回错误或验证码时才显示失败。
+
+- 修复 Amazon 接收文件后清空上传控件却被误判为写入失败的问题。
+- 扩展新版结果页识别，并把 Amazon 已消费文件视为成功交接证据。
+- 失败提示保留 12 秒后自动关闭，不再永久遮挡页面。
+- 支持 23 个 Amazon 国家站的搜图目标选择。
+- 从 Amazon 页面触发时自动沿用当前国家站。
+- 从站外页面触发时依次使用固定站点、最近使用站点、浏览器地区推断结果，无法判断时使用美国站。
+- 增加中英文 Amazon 站点设置页；用户可保持自动模式或固定站点。
+- 各国家站继续使用主动失效检测；目标站没有可用搜图入口时显示具体原因，不静默切换站点。
+
 ## 3.0.5
 
 - 增加简体中文和英文两套扩展名称、功能菜单、快捷键说明、页面提示及错误原因，并随浏览器界面语言自动切换。

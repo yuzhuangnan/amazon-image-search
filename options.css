@@ -1,0 +1,6 @@
+.options-card { max-width: 620px; text-align: left; }
+.options-card label { display: block; margin: 22px 0 8px; font-weight: 650; }
+.options-card select { box-sizing: border-box; width: 100%; padding: 11px 12px; border: 1px solid #c8cdd5; border-radius: 8px; background: #fff; font: inherit; }
+.options-card button { margin-top: 18px; }
+.secondary, #status { min-height: 1.5em; color: #5d6673; }
+#status { color: #137333; }

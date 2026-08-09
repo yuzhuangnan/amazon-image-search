@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="optionsTitle">Amazon 站点设置</title>
+    <link rel="stylesheet" href="page.css">
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="card options-card">
+      <h1 data-i18n="optionsHeading">Amazon 搜图站点</h1>
+      <p data-i18n="optionsDescription">在 Amazon 页面操作时优先使用当前站点；站外搜图使用下方设置。</p>
+      <label for="marketplace" data-i18n="optionsLabel">站外搜图默认站点</label>
+      <select id="marketplace"></select>
+      <p class="secondary" id="detail"></p>
+      <button id="save" type="button" data-i18n="save">保存</button>
+      <p id="status" role="status"></p>
+    </main>
+    <script src="page-i18n.js"></script>
+    <script src="marketplaces.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

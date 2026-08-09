@@ -31,7 +31,7 @@ The target is chosen in this order: the current Amazon page, a marketplace fixed
 ## Install from a browser store
 
 - [Chrome Web Store: Image Search for Amazon](https://chromewebstore.google.com/detail/mdblocedlglimbgfngdmoahedmpmhplb)
-- Microsoft Edge Add-ons: the current submission is still under review, so Microsoft has not issued a public listing URL yet. This README will link it after approval (Store ID: `0RDCKCX9C6W2`).
+- [Microsoft Edge Add-ons: Image Search for Amazon](https://microsoftedge.microsoft.com/addons/detail/ododnlnfecpbhohjnlpjdialjodhiefk)
 
 Store installations update automatically after a new version is approved. To test the newest release immediately, use the GitHub package below.
 

@@ -38,7 +38,7 @@
 ### 从插件商店安装
 
 - [Chrome 网上应用店：图片找同款 for Amazon](https://chromewebstore.google.com/detail/mdblocedlglimbgfngdmoahedmpmhplb)
-- Microsoft Edge 加载项：当前版本仍在审核，Microsoft 尚未生成公开商店网址；审核通过后会在这里补上直达链接（Store ID：`0RDCKCX9C6W2`）。
+- [Microsoft Edge 加载项：图片找同款 for Amazon](https://microsoftedge.microsoft.com/addons/detail/ododnlnfecpbhohjnlpjdialjodhiefk)
 
 插件商店版本通过审核后会自动更新；如果需要立即测试最新版本，请使用下面的 GitHub 安装包。
 

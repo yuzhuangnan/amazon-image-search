@@ -1,113 +1,89 @@
-# Chrome 网上应用店上线指南
+# Chrome / Edge 发布与更新指南
 
-本指南适用于 V3.0.5。提交商店时使用
-`amazon-image-search-v3.3.0-store.zip`；本地测试可使用普通安装包。
+文档基线：V3.3.0。核对日期：2026-11-04。
+这是操作指南，不是商店已上传、已审核或已发布的证明。
 
-## 1. 注册开发者账号
+## 1. 固定入口与资料
 
-1. 打开 Chrome Web Store Developer Dashboard：
-   <https://chrome.google.com/webstore/devconsole>
-2. 使用长期保留、经常查看邮件的 Google 账号登录。
-3. 开启 Google 账号两步验证；发布和更新扩展都要求开启。
-4. 同意开发者协议并支付控制台显示的一次性注册费。
-5. 填写开发者名称、联系邮箱等资料。
+| 项目 | 位置 |
+| --- | --- |
+| Chrome 控制台 | https://chrome.google.com/webstore/devconsole |
+| Chrome 商店项目 | https://chromewebstore.google.com/detail/mdblocedlglimbgfngdmoahedmpmhplb |
+| Edge 控制台 | https://partner.microsoft.com/dashboard/microsoftedge/overview |
+| Edge 商店项目 | https://microsoftedge.microsoft.com/addons/detail/ododnlnfecpbhohjnlpjdialjodhiefk |
+| 代码与发行包 | https://github.com/yuzhuangnan/amazon-image-search |
+| 中英文商店文案 | [STORE_LISTING.md](STORE_LISTING.md) |
+| 提交前逐项核对 | [STORE_SUBMISSION_CHECKLIST.md](STORE_SUBMISSION_CHECKLIST.md) |
+| Edge 专项指南 | [EDGE_PUBLISHING_GUIDE.md](EDGE_PUBLISHING_GUIDE.md) |
+| 隐私政策源文 | [中文](PRIVACY.md) / [English](PRIVACY_EN.md) |
 
-Google 提醒开发者账号邮箱创建后不能直接更换，因此建议使用专门用于公司
-发布的长期邮箱。
+已有商店项目应在原项目更新，不要因版本更新重复创建同名项目。
 
-## 2. 准备上架素材
+## 2. 版本和安装包
 
-扩展包内已包含 16、32、48、128 像素 PNG 图标。控制台还需要：
+当前源码的 manifest 版本为 `3.3.0`。对应商店包命名为
+`amazon-image-search-v3.3.0-store.zip`；上传前仍需验证实际 ZIP 存在且内容正确。
+根目录必须有 `manifest.json`，包含它引用的全部脚本、样式、图标及 `_locales`。
+只包含运行文件，不纳入 Git、证件、软著联系人、文档审阅包、缓存或调试日志。
+不要上传 GitHub 自动生成的 Source code ZIP，也不要直接拿带外层目录的本地安装包提交。
 
-- 至少 1 张功能截图：建议 1280×800，亦可 640×400，最多 5 张；
-- 1 张 440×280 的小型宣传图；
-- 可选 1400×560 的大型宣传图；
-- 一个可公开访问的 HTTPS 隐私政策网址。
+更新运行代码、清单或包内资源时，版本号应高于商店上一提交版本。
+若商店已经使用 `3.3.0`，下次代码更新应另定更高版本，不覆盖旧标签或假装降版。
+仅补充仓库文档不需要改运行版本；商店详情或隐私字段变化应在原项目同步并按控制台流程审核。
+本次文档整理不生成新软件版本，不重打包或替换既有 Release 安装包。
 
-建议截图内容：
+## 3. Chrome 更新流程
 
-1. 在普通站外商品图片上打开右键菜单；
-2. 自动跳转后 Amazon StyleSnap 的相似商品结果；
-3. 框选截图界面；
-4. 剪贴板读取界面。
+1. 登录原开发者账号，打开上述原项目。
+2. 需要更新包时，在 Package 上传更高版本的完整商店 ZIP。
+3. 在 Store listing 分别核对简体中文和 English，不把两种语言混放进同一个摘要。
+4. 同步 Privacy practices、权限理由、单一用途、隐私网址及测试说明。
+5. 保持已确认的发布范围；本项目意向为 Public，不因本指南自动改成 Unlisted。
+6. 核对必填项后提交审核；自动发布或审核后手动发布由实际发布计划决定。
+7. 区分草稿、审核中、审核通过待发布、已发布；更新提交不代表用户已经收到新版本。
+8. 发布后从商店安装，核对扩展版本与功能，并记录证据。
 
-隐私政策文字已经写在 `PRIVACY.md`。把它发布到公司官网、GitHub Pages 或
-其他长期稳定的 HTTPS 页面，再把网址填入控制台。不要填写本地文件路径。
+首次注册、身份核验、费用或账号要求以控制台为准；不在此写死费用与审核时长。
+交易者/非交易者按实际经营身份如实申报，不为省验证选择不符合事实的类型。
 
-## 3. 上传安装包
+## 4. Edge 更新流程
 
-1. 在开发者控制台点击“Add new item / 添加新项目”。
-2. 上传 `amazon-image-search-v3.3.0-store.zip`。
-3. 该 ZIP 的根目录直接包含 `manifest.json`，符合商店格式。
-4. 上传成功后进入项目详情页。
+进入原项目，依次核对 Packages、Availability、Properties、Privacy 和各语言详情，
+再补充认证测试说明并发布。完整操作及隐私 URL 排查见 [Edge 专项指南](EDGE_PUBLISHING_GUIDE.md)。
 
-## 4. 填写商店信息
+## 5. 隐私政策网址
 
-在“Store listing / 商店详情”中，可直接采用 `STORE_LISTING.md` 内的名称、
-简短说明和详细说明。推荐分类选择“Shopping / 购物”或控制台中最接近的
-购物工具分类。
+仓库的 Pages 源页为 `docs/index.html`，发布目标地址为：
+https://yuzhuangnan.github.io/amazon-image-search/
 
-上传准备好的 1280×800 截图和 440×280 宣传图。本版本已包含简体中文和英文
-`_locales`，并在 `STORE_LISTING.md` 中提供两种语言的名称、摘要、详细说明和
-审核说明。商店后台应分别建立“简体中文”和“English”详情，避免把两种语言
-混排在同一个摘要字段中。
+该地址是部署目标，不是本轮已验证可访问的结果。提交前用未登录窗口检查 HTTPS、
+最终响应及中英文正文。不要误填不存在的 `/privacy.html`，不要填本地路径。
+若不可访问，先检查 GitHub Pages 实际发布分支、目录和部署结果，再在控制台重试。
+不要把 GitHub 代码查看页能打开，等同于商店已经通过隐私网址验证。
 
-## 5. 填写隐私与权限
+## 6. 素材与测试
 
-在“Privacy practices / 隐私规范”中：
+现有 `store-assets/raw-runtime` 为 3.0.3 历史取证，不能改标成 3.3.0。
+`store-assets/screenshots` 是排版后的宣传图，不等同当前真机验收。
+当前版本取证、商店尺寸和文字应分别核查；软著裁剪图不能不检查尺寸就直接上传商店。
+中英文名称和提示以 `_locales` 与当前代码为准。
 
-- 单一用途：复制 `STORE_LISTING.md` 的“单一用途说明”；
-- 每项权限理由：复制“权限说明”；
-- 远程代码：选择“否”；
-- 数据使用：如实声明会在用户主动操作时处理所选图片或网页内容；
-- 不勾选广告、出售数据、信用评估等无关用途；
-- 隐私政策：填写第 2 步发布后的 HTTPS 地址。
+测试至少覆盖：Amazon CDN 在线搜索、站外图片定位与框选、剪贴板、国家站选择、
+提示关闭、明确错误与在线确认超时。在线超时仅表示未确认，不能标记成确定失败。
+23 个目标域名不代表 23 个站都支持或已通过搜图测试。
 
-截图和剪贴板图片会交给 Amazon StyleSnap，这是完成用户主动搜图所必需的
-第三方传输，应在数据披露和隐私政策中保持一致。
+## English summary
 
-## 6. 测试与发布范围
+This guide targets source version 3.3.0, not a claim about either store's live version.
+Update the existing store item, verify the complete package, and maintain separate Chinese
+and English listings. Repository documentation changes do not create a new runtime release.
+Confirm the public privacy page and the store's actual review/publication state before release.
 
-在“Test instructions / 测试说明”中复制 `STORE_LISTING.md` 的审核测试步骤。
-本插件不需要开发者自有测试账号，但可说明某些地区可能需要审核人员自行登录
-Amazon。
+## 官方依据
 
-在“Distribution / 发布范围”中选择：
+- [Chrome：更新原商店项目](https://developer.chrome.com/docs/webstore/update)
+- [Chrome：图片规格](https://developer.chrome.com/docs/webstore/images)
+- [Edge：发布流程、隐私和多语言详情](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension)
+- [Edge：更新及认证状态](https://learn.microsoft.com/en-us/microsoft-edge/extensions/update/update-extension)
 
-- `Public`：可被所有人搜索和安装；
-- `Unlisted`：只有拿到链接的人可以安装；
-- `Private`：仅指定测试用户或组织使用。
-
-第一次提交建议先用 `Unlisted` 完成审核和小范围测试，确认稳定后再调整为
-`Public` 并重新提交。
-
-## 7. 提交审核
-
-1. 检查所有必填项。
-2. 点击“Submit for Review / 提交审核”。
-3. 可选择审核通过后自动发布，或选择延迟发布后手动上线。
-4. 留意开发者邮箱和控制台状态。
-
-Google 官方说明，多数扩展可能在几天内完成审核，但也可能需要数周；截至
-2026 年官方还提示提交量上升可能延长等待时间。
-
-## 8. 后续更新
-
-每次更新必须：
-
-1. 把 `manifest.json` 的 `version` 改为更大的版本号；
-2. 重新打包完整扩展；
-3. 在原项目的“Package”页面上传新 ZIP；
-4. 更新受影响的商店详情或隐私披露；
-5. 重新提交审核。
-
-不要为同一个插件重复创建多个高度相似的商店项目。
-
-## 官方资料
-
-- 注册账号：<https://developer.chrome.com/docs/webstore/register>
-- 准备扩展：<https://developer.chrome.com/docs/webstore/prepare>
-- 上传与发布：<https://developer.chrome.com/docs/webstore/publish>
-- 隐私字段：<https://developer.chrome.com/docs/webstore/cws-dashboard-privacy>
-- 图片规格：<https://developer.chrome.com/docs/webstore/images>
-- 审核流程：<https://developer.chrome.com/docs/webstore/review-process>
+以上链接于 2026-11-04 核对；最终按当时控制台字段执行。

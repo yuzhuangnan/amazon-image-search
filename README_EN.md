@@ -16,7 +16,7 @@ A desktop Chrome and Edge extension that finds similar products with Amazon Styl
 - **Clipboard search:** Search with an image the user explicitly copied or captured to the clipboard.
 - **Custom shortcuts:** Assign a separate keyboard shortcut to each feature; none are assigned by default.
 - **Local temporary processing:** Captures and clipboard images do not pass through the developer's server or a third-party image host.
-- **Active failure detection:** Every search checks whether Amazon accepted the image and started searching. A specific reason is shown for the current failure; no status history is stored.
+- **Active result observation:** Each search attempts to observe results or errors. An online URL check timeout dismisses the notice and does not establish failure. Local upload errors include a reason. Notices can be dismissed; no diagnostic history is stored.
 - **Marketplace-aware search:** Actions on an Amazon page stay on that marketplace. Searches from other sites can use the recent marketplace automatically or a fixed marketplace selected in extension settings.
 
 ## How it works
@@ -26,12 +26,12 @@ A desktop Chrome and Edge extension that finds similar products with Amazon Styl
 - If the extension cannot locate a third-party image—or encounters a cross-origin iframe, canvas, or video—it starts manual area capture instead of sending the third-party URL to Amazon.
 - Captures and clipboard images are stored temporarily in extension-local storage, deleted after handoff, and scheduled for cleanup after about 30 minutes if an error interrupts the flow.
 
-The target is chosen in this order: the current Amazon page, a marketplace fixed in settings, the most recently used Amazon marketplace, and the browser region. The US store is the final fallback. Open **Extension options** from the browser's extension manager to change this behavior. Search entry points can differ between marketplaces, so the extension reports a failure instead of silently switching stores.
+The target is chosen in this order: the current Amazon page, a marketplace fixed in settings, the most recently used Amazon marketplace, and the browser region. The US store is the default when none can be determined. Open **Extension options** from the browser's extension manager to change this behavior. Search entry points can differ between marketplaces. The extension does not silently switch stores, and 23 configured domains do not mean image search is available or tested on all of them. Online URL searches do not automatically fall back to capture.
 
 ## Install from a browser store
 
-- [Chrome Web Store: Image Search for Amazon](https://chromewebstore.google.com/detail/mdblocedlglimbgfngdmoahedmpmhplb)
-- [Microsoft Edge Add-ons: Image Search for Amazon](https://microsoftedge.microsoft.com/addons/detail/ododnlnfecpbhohjnlpjdialjodhiefk)
+- [Chrome Web Store: Find Similar Images for Amazon](https://chromewebstore.google.com/detail/mdblocedlglimbgfngdmoahedmpmhplb)
+- [Microsoft Edge Add-ons: Find Similar Images for Amazon](https://microsoftedge.microsoft.com/addons/detail/ododnlnfecpbhohjnlpjdialjodhiefk)
 
 Store installations update automatically after a new version is approved. To test the newest release immediately, use the GitHub package below.
 
@@ -67,19 +67,21 @@ Copy an image or take a system screenshot, right-click a regular webpage, then c
 
 ## Compatibility and limitations
 
-- Supports desktop Chromium browsers with Manifest V3, conservatively Chrome and Edge 109 or later.
+- Targets desktop Chrome and Edge with Manifest V3. Use a currently supported browser; no fixed minimum version is claimed without version-specific tests.
 - Does not support Firefox, Safari, mobile browsers, or internal browser pages such as `chrome://` pages.
 - Amazon StyleSnap controls results, regional availability, and processing speed. Amazon page or interface changes may temporarily break automatic handoff.
 - Cross-origin iframes, canvases, and video frames may require manual area capture.
 
 ## Permissions and privacy
 
-The extension processes an image only after a user activates a context-menu item or keyboard shortcut. It does not collect browsing history, passwords, cookies, payment information, or personal profiles; it has no advertising and does not sell user data. See the [Privacy Policy](PRIVACY.md) for details.
+The extension processes an image only after a user activates a context-menu item or keyboard shortcut. Images and task data may be stored temporarily; preferred and recent marketplace domains are retained locally as settings. It does not build browsing-history records or collect passwords, cookies, payment information, or personal profiles; it has no advertising and does not sell user data. See the [English Privacy Policy](PRIVACY_EN.md) or [中文隐私政策](PRIVACY.md).
 
 ## Documentation and feedback
 
 - [Changelog](CHANGELOG.md)
-- [Privacy Policy](PRIVACY.md)
+- [Privacy Policy](PRIVACY_EN.md)
 - [Bilingual store listing copy](STORE_LISTING.md)
 - [Publishing Guide](PUBLISHING_GUIDE.md)
+- [Edge Publishing Guide](EDGE_PUBLISHING_GUIDE.md)
+- [Store Submission Checklist](STORE_SUBMISSION_CHECKLIST.md)
 - [GitHub Issues](https://github.com/yuzhuangnan/amazon-image-search/issues)

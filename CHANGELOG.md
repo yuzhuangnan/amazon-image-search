@@ -4,6 +4,20 @@
 
 ## 3.3.0
 
+### 当前行为说明 / Current behavior
+
+以下说明以当前 V3.3.0 源码为准；下方条目保留该版本的改进过程，不表示每次检测都能得到确定结论。
+
+- 在线 URL 搜索不再自动截图回退或切换站点。确认超时移除提示，不代表搜索失败；只在观察到明确错误时提示原因。
+- 本地上传仍会在控件缺失、交接异常或结果确认超时时显示原因；页面识别不保证零误判，以 Amazon 实际结果为准。
+- 提示右侧可手动关闭；不保存诊断历史，但会临时保存图片任务，并保留首选/最近国家站设置。
+- Online URL checks do not trigger automatic capture fallback or marketplace switching. A timeout dismisses the notice and is inconclusive, not a confirmed failure.
+- Local uploads can report missing controls, handoff errors or result-confirmation timeouts. Page observation is heuristic; Amazon's actual result remains authoritative.
+- Status notices can be dismissed. No diagnostic history is maintained; temporary image tasks and marketplace preferences are still stored locally.
+- Chinese and English UI, canonical Amazon CDN URLs, and 23 configured marketplace domains are included. Configured domains do not guarantee image-search availability on every marketplace.
+
+### 改进记录 / Improvements
+
 - Normalize Amazon list-page thumbnail URLs to canonical `m.media-amazon.com/images/I/...jpg` URLs before online StyleSnap search.
 - Replace the fragile URL-fragment online-check marker with a retained query parameter.
 - Confirm online-search success from multiple independent StyleSnap result signals instead of generic Amazon product cards or the upload control alone.

@@ -1,0 +1,83 @@
+name: Extension release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: extension-release
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate main history and version
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            git merge-base --is-ancestor HEAD origin/main
+            test "$GITHUB_REF_NAME" = "v$(node -p 'require("./manifest.json").version')"
+          fi
+      - run: node tests/smoke.cjs
+      - run: node tests/verification-test.cjs
+      - run: node tests/publish.test.mjs
+      - run: node scripts/package.mjs
+  release:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node scripts/package.mjs
+      - name: Publish verified assets without replacing existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME — Image search for Amazon / 图片找同款" --notes-file notes.md *.zip *-SHA256SUMS.txt
+  chrome:
+    needs: release
+    if: vars.CHROME_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: chrome
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node scripts/package.mjs
+      - id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77
+        with:
+          workload_identity_provider: ${{ vars.GCP_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+      - run: node scripts/publish.mjs chrome
+        env:
+          CHROME_TOKEN: ${{ steps.auth.outputs.access_token }}
+  edge:
+    needs: release
+    if: vars.EDGE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: edge
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node scripts/package.mjs
+      - run: node scripts/publish.mjs edge
+        env:
+          EDGE_CLIENT_ID: ${{ vars.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}

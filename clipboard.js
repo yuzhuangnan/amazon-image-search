@@ -21,17 +21,7 @@ async function readClipboardImage() {
   message.textContent = chrome.i18n.getMessage("clipboardSuccessRedirect") || "读取成功后将自动跳转到 Amazon。";
 
   try {
-    const items = await navigator.clipboard.read();
-    let imageBlob = null;
-
-    for (const item of items) {
-      const imageType = item.types.find((type) => type.startsWith("image/"));
-      if (imageType) {
-        imageBlob = await item.getType(imageType);
-        break;
-      }
-    }
-
+    const imageBlob = await singleClipboardImage();
     if (!imageBlob) return runFallback();
 
     const dataUrl = await normalizeImage(imageBlob);
@@ -46,10 +36,6 @@ async function readClipboardImage() {
       throw new Error(response?.error || bilingual("图片处理失败。", "Image processing failed."));
     }
   } catch (error) {
-    if (fallback && (error?.name === "NotFoundError" ||
-        /没有图片|not found/i.test(error?.message || ""))) {
-      return runFallback();
-    }
     spinner.hidden = true;
     message.textContent =
       error.message || bilingual("无法读取剪贴板，请允许浏览器读取剪贴板后重试。", "Unable to read the clipboard. Allow clipboard access and try again.");

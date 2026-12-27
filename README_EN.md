@@ -4,7 +4,7 @@
 
 A desktop Chrome and Edge extension that finds similar products with Amazon StyleSnap. Start from a webpage image, select a visible screen area, or use an image from the clipboard—without downloading it first.
 
-[![Version](https://img.shields.io/badge/version-3.4.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.4.1-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > This extension is not an official Amazon product and is not sponsored or endorsed by Amazon. Amazon and StyleSnap are trademarks or service names of their respective owners.
@@ -45,7 +45,7 @@ Store installations update automatically after a new version is approved. To tes
 
 ## Install the release package
 
-1. [Download the v3.4.0 stable ZIP](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.4.0/amazon-image-search-v3.4.0-stable.zip).
+1. [Download the v3.4.1 stable ZIP](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.4.1/amazon-image-search-v3.4.1-stable.zip).
 2. Extract the ZIP.
 3. Open `chrome://extensions/` in Chrome or `edge://extensions/` in Edge.
 4. Turn on **Developer mode**.
@@ -65,6 +65,8 @@ Right-click a product image and choose **Find similar products on Amazon**. Amaz
 Right-click a regular webpage, choose **Capture an area and search Amazon**, drag over the visible area, then select **Confirm and search**. Press `Esc` or select **Cancel** to exit.
 
 ### Search a clipboard image
+
+If the browser returns multiple images, none are sent. Copy just one image and retry. Choose **Copy image**, not **Copy image address**.
 
 Copy an image or take a system screenshot, right-click a regular webpage, then choose **Search Amazon with a clipboard image**. Allow clipboard access when the browser asks. Images over 25 MB are rejected; supported images are resized locally so their longest side is at most 2500 pixels.
 
@@ -89,6 +91,7 @@ The extension processes an image only after a user activates the popup, a contex
 - [Changelog](CHANGELOG.md)
 - [Privacy Policy](PRIVACY_EN.md)
 - [Bilingual store listing copy](STORE_LISTING.md)
+- [Release automation and release history](AUTOMATION.md)
 - [Publishing Guide](PUBLISHING_GUIDE.md)
 - [Edge Publishing Guide](EDGE_PUBLISHING_GUIDE.md)
 - [Store Submission Checklist](STORE_SUBMISSION_CHECKLIST.md)

@@ -63,7 +63,8 @@ async function search(getMessage) {
   }
 }
 async function local(files) {
-  if (files.length !== 1 || !/^image\/(png|jpeg|webp|gif)$/i.test(files[0].type)) {
+  if (files.length > 1) throw multipleImagesError();
+  if (files.length !== 1 || !supportedImage(files[0].type)) {
     throw new Error(bilingual("请选择一张 PNG、JPEG、WebP 或 GIF 图片，不支持网址。", "Choose one PNG, JPEG, WebP or GIF image, not a URL."));
   }
   return {type:"QUEUE_LOCAL_IMAGE", source:"popup", dataUrl:await normalizeImage(files[0])};
@@ -89,13 +90,10 @@ document.addEventListener("paste", event => {
   search(() => local(Array.from(event.clipboardData.files)));
 });
 $("clipboard").onclick = () => search(async () => {
-  let items;
-  try { items = await navigator.clipboard.read(); }
-  catch { throw new Error(bilingual("无法读取剪贴板，请直接粘贴图片。", "Clipboard unavailable. Paste an image instead.")); }
-  const images = items.filter(item => item.types.some(type => type.startsWith("image/")));
-  if (images.length !== 1) return local([]);
-  const item = images[0];
-  return local([await item.getType(item.types.find(type => type.startsWith("image/")))]);
+  const image = await singleClipboardImage();
+  if (!image) throw new Error(bilingual("剪贴板中没有图片。请先复制一张图片。",
+    "No image on the clipboard. Copy an image first."));
+  return local([image]);
 });
 $("capture").onclick = () => search(() => ({type:"POPUP_CAPTURE", tabId}));
 init().catch(() => report(bilingual("无法读取站点，请重新打开弹窗。", "Reopen the popup to load marketplaces."), true));

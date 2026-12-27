@@ -30,6 +30,14 @@ async function test(lang){
  events.paste(ev([png])); await tick();
  await els.clipboard.onclick();await tick();
  assert.equal(reads,1);assert.equal(tabs.length-base,4);
+ const item={types:["image/png"],getType:async()=>{throw Error("unexpected read")}};
+ ctx.navigator.clipboard.read=async()=>[item,item];
+ await els.clipboard.onclick();
+ assert.match(els.status.textContent,lang==="en"?/Multiple images/:/多张图片/);
+ assert.equal(els.clipboard.disabled,false);
+ events.paste(ev([png,png]));await tick();
+ assert.equal(tabs.length-base,4);
+ assert.equal(closed,4);
  assert(tabs.every(t=>t.url.startsWith("https://www.amazon.it/stylesnap#amazon-image-search-upload=")));
  await els.capture.onclick();await tick();assert.equal(injected.at(-2).args[0],"www.amazon.it");assert.equal(closed,5);
  assert(!writes.some(x=>"lastAmazonMarketplace" in x || "preferredAmazonMarketplace" in x));
@@ -76,4 +84,36 @@ async function routes(){
  assert.equal(await bg.chooseMarketplace({id:9,url:"https://example.org"}),null);
  console.log("23 sources, 8 targets, 15 cancel/override + legacy preference PASS");
 }
-test("zh-CN").then(()=>test("en")).then(routes);
+async function reader(lang){
+ const els={},sent=[],reads=[];
+ let retry,items=[];
+ const item=(...types)=>({types,getType:async type=>{reads.push(type);return {type}}});
+ const png=item("image/png");
+ const document={querySelector:()=>({}),getElementById:id=>els[id]={addEventListener:(event,fn)=>{retry=fn}}};
+ const ctx=vm.createContext({document,URLSearchParams,location:{search:"?marketplace=www.amazon.it"},
+   navigator:{clipboard:{read:async()=>items}},
+   chrome:{i18n:{getUILanguage:()=>lang,getMessage:()=>""},runtime:{sendMessage:async m=>{sent.push(m);return {ok:true}}}}});
+ run(ctx,"image-utils.js");
+ ctx.normalizeImage=async blob=>blob.type;
+ run(ctx,"clipboard.js"); await tick();
+ const check=(cn,en)=>{
+   assert.match(els.message.textContent,lang==="en"?en:cn);
+   assert.equal(els.retry.hidden,false);
+   assert.equal(sent.length,0);
+   assert.equal(reads.length,0);
+ };
+ check(/没有图片/,/No image/);
+ items=[png,item("image/jpeg")];await retry();check(/多张/,/Multiple/);
+ items=[item("image/svg+xml")];await retry();check(/PNG/,/PNG/);
+ items=[item("text/plain")];await retry();check(/没有图片/,/No image/);
+ ctx.navigator.clipboard.read=async()=>{throw Error("denied")};
+ await retry();check(/允许访问/,/Allow access/);
+ ctx.navigator.clipboard.read=async()=>[item("text/plain"),item("image/svg+xml","image/png","image/jpeg")];
+ await retry();
+ assert.deepEqual(reads,["image/png"]);
+ assert.equal(sent.length,1);
+ assert.equal(sent[0].marketplace,"www.amazon.it");
+ assert.equal(sent[0].type,"QUEUE_LOCAL_IMAGE");
+ console.log(lang,"clipboard rejection and single-image retry PASS");
+}
+test("zh-CN").then(()=>test("en")).then(()=>reader("zh-CN")).then(()=>reader("en")).then(routes);

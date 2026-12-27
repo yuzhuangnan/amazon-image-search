@@ -2,6 +2,24 @@
 
 本文件记录“图片找同款 for Amazon”的主要版本变化。完整提交历史可在 [GitHub Commits](https://github.com/yuzhuangnan/amazon-image-search/commits/main/) 查看。
 
+## 3.4.1
+
+### 简体中文
+
+- 剪贴板搜图只处理一张图片。浏览器返回多张图片时，右键、快捷键和弹窗均提示重试，不发送第一张。同一张图片的多种格式不会被误判为多张。
+- 区分无图片、格式不支持和剪贴板读取失败。未新增权限。
+
+手动安装：下载并解压 **amazon-image-search-v3.4.1-stable.zip**，在 Chrome 或 Edge 的扩展管理页开启开发者模式，加载包含 manifest.json 的文件夹。
+
+### English
+
+- Clipboard search accepts a single image. If the browser returns multiple images, the context menu, shortcut and popup ask you to retry without sending the first one. Multiple formats of one image count as one.
+- Separate messages for empty clipboards, unsupported formats and clipboard access failures. No new permissions.
+
+Manual install: extract **amazon-image-search-v3.4.1-stable.zip**, enable Developer mode in Chrome or Edge and load the folder containing manifest.json as an unpacked extension.
+
+商店提交包 / Store submission: **amazon-image-search-v3.4.1-store.zip**.
+
 ## 3.4.0
 
 ### 简体中文

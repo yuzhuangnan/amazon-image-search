@@ -1,6 +1,6 @@
 # Chrome / Edge 插件商店上架资料（中英文）
 
-源码基线：V3.4.0。文档同步：2026-12-27。后台两种语言须分别保存；本文件不代表已发布。
+源码基线：V3.4.1。文档同步：2026-12-27。后台两种语言须分别保存；本文件不代表已发布。
 
 ## 简体中文 / Chinese (Simplified)
 
@@ -24,7 +24,7 @@
 - 仅对 Amazon 图片 CDN 使用规范化原图网址搜索；
 - 对站外、防盗链、Blob、Data URL 或登录后图片自动截图并搜索；
 - 支持手动框选网页可见区域；
-- 支持读取用户主动复制到剪贴板中的图片；
+- 复制一张图片即可搜图。浏览器返回多张图片时会提示重试，不发送任何一张；
 - 识别 23 个 Amazon 来源站，支持美国、英国、德国、法国、意大利、西班牙、日本、印度搜图。其他 Amazon 站点需手动选择目标站；取消不发送，单次选择不改默认设置；
 - 尝试观察结果或错误，状态提示可关闭；在线确认超时关闭提示，不自动判为搜索失败，也不自动截图回退；
 - 图片不经过开发者服务器或第三方图床。
@@ -107,7 +107,7 @@ Main features:
 - Use a public image URL only when the image is hosted on an Amazon image CDN.
 - Capture and upload visible pixels locally for other third-party, protected, Blob, Data URL, or sign-in-only images.
 - Manually select any visible page area.
-- Search with an image the user explicitly copied to the clipboard.
+- Search with one copied image. If the browser returns multiple images, none are sent and you can retry.
 - Images do not pass through the developer's server or a third-party image host.
 - Attempt to observe results or errors after a user-initiated search. Notices can be dismissed. An online check timeout is inconclusive, not a confirmed failure, and does not trigger automatic capture fallback.
 - Recognize 23 Amazon sites. Search in the US, UK, Germany, France, Italy, Spain, Japan and India. Other Amazon sites require a manual choice. Cancel to send nothing. One-time selections leave defaults unchanged.

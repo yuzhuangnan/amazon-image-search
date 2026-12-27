@@ -1,7 +1,9 @@
 # Microsoft Edge 发布与更新指南
 
-源码基线：V3.4.0。文档核对：2026-12-27。
+源码基线：V3.4.1。文档核对：2026-12-27。
 本文件不代表本轮已进入后台、上传包或提交审核。
+
+常规更新请先看[自动发布流程](AUTOMATION.md)。自动送审后不要重复手动提交。
 
 ## 1. 原项目
 
@@ -16,8 +18,8 @@
 ## 2. 包和基本资料
 
 在原项目的 Packages 核对待提交版本。
-当前源码对应商店包为 `amazon-image-search-v3.4.0-store.zip`，上传前确认实际文件、
-根目录 manifest、版本和引用资源。若上一提交已是 3.4.0，代码更新须使用更高版本。
+当前源码对应商店包为 `amazon-image-search-v3.4.1-store.zip`，上传前确认实际文件、
+根目录 manifest、版本和引用资源。若上一提交已是 3.4.1，代码更新须使用更高版本。
 仅更正文档不要求重新上传相同软件包。
 
 Availability：按用户已确认意向使用 Public；核对实际市场范围，不擅自改变。
@@ -81,7 +83,10 @@ certification; verify the final store state and installed version afterward.
 - [发布、权限、隐私与语言详情](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension)
 - [更新、认证中修改及上线状态](https://learn.microsoft.com/en-us/microsoft-edge/extensions/update/update-extension)
 
-## V3.4.0 验收 / Acceptance
+## V3.4.1 验收 / Acceptance
+
+- [ ] 复制链接应提示无图片；复制单图后重试；多图不发送，同一张的多种格式只发送一次。
+- [ ] Check text-only rejection, single-image retry, multi-image rejection and one image with multiple formats.
 
 - [ ] 弹窗选择、拖入、粘贴单张图片；核对 25 MB 限制及立即发送说明。
 - [ ] 23 个来源站、8 个目标站；加拿大站手选、取消不发送、单次选择不改默认值。

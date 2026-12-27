@@ -1,5 +1,51 @@
 # 自动发布 / Release automation
 
+## V3.4.0 首次实发记录 · 2026-12-27
+
+- 仓库 `yuzhuangnan/amazon-image-search`，标签 `v3.4.0`，提交 `45ec0e65f96f5580960a7070940438ded2c514b4`。[工作流记录](https://github.com/yuzhuangnan/amazon-image-search/actions/runs/52074585853) · [正式发行页](https://github.com/yuzhuangnan/amazon-image-search/releases/tag/v3.4.0)。
+- 自动检查通过。stable.zip（手动安装）与 store.zip（商店提交）均含 31 个运行文件，SHA-256 同为 `3640fcc9a6a2efd85795c4b4bb7e76d5584c39fe6d3df41e595d4ea7926fb19b`。另附 SHA256SUMS.txt。
+- Edge 返回提交成功。Chrome 首次身份校验失败，修正后仅重试 Chrome，返回 `PENDING_REVIEW`。这是送审时的记录，不表示已经上架。
+
+## 下次发版操作顺序
+
+1. 在开发分支修改代码和 manifest 版本。新增运行文件同步加入 [打包白名单](scripts/package.mjs)。在 CHANGELOG.md 新增独立的 `## X.Y.Z`，含 `### 简体中文` 和 `### English`，更新安装包名。核对双语 README、商店说明、截图及隐私披露。
+2. 在干净副本中运行下列命令。dist 已存在时用新副本，不覆盖旧包。解压 stable.zip，在 Chrome、Edge 加载并验收。检查中英文、右键、框选、剪贴板、弹窗及不支持站点的取消路径。
+
+```sh
+node tests/smoke.cjs
+node tests/verification-test.cjs
+node tests/publish.test.mjs
+node scripts/package.mjs
+```
+
+3. 验收后合入 main；在 [Actions](https://github.com/yuzhuangnan/amazon-image-search/actions/workflows/release.yml) 选 main → Run workflow 预检。对照[提交清单](STORE_SUBMISSION_CHECKLIST.md)确认没有待审版本或需保留的草稿，目标版本高于两店已提交版本。商店文案、截图、隐私声明不随 ZIP 更新，按需先在后台处理。
+4. 仅在确认正式发布时执行。以下为模板，X.Y.Z 替换成实际版本。确认仓库、账号有写权限，工作区干净，HEAD 等于已验收的 origin/main，远端无同名标签。任一步异常就停止，不强推或移动旧标签。
+
+```sh
+gh auth status
+git remote -v
+git switch main
+git pull --ff-only origin main
+git status --short
+git rev-parse HEAD origin/main
+node -p 'require("./manifest.json").version'
+git ls-remote origin refs/tags/vX.Y.Z
+# 核对后才执行下一行：直接触发正式发布
+git push origin HEAD:refs/tags/vX.Y.Z
+```
+
+5. 查看 [release.yml](.github/workflows/release.yml)：check → release → chrome / edge 并行。检查两个 ZIP 与校验文件，再分别记录商店回执。跳过不算提交；审核通过后还要核对两个公开商店的版本。
+
+## 已启用的配置与故障处理
+
+- 仓库变量 `CHROME_ENABLED=true`、`EDGE_ENABLED=true`。两个同名小写发布环境 chrome、edge 仅允许标签 `v*.*.*`。工作流检查标签与 manifest 一致且提交属于 main 历史，不保证是最新提交。
+- Chrome：身份池 `ais-release`，提供方 `github`；GitHub 使用短期身份，不保存 Google 私钥。Chrome 开发者后台已绑定专用服务账号。Google 校验的主体为 `repo:yuzhuangnan@72691901/amazon-image-search@1319211716:environment:chrome`，通过后映射到原授权主体 `repo:yuzhuangnan/amazon-image-search:environment:chrome`。同时限制仓库和所有者编号、push 事件、版本标签及该标签下的 .github/workflows/release.yml。
+- 若 Google 提示 attribute condition 拒绝，先用 `gh api repos/yuzhuangnan/amazon-image-search/actions/oidc/customization/sub` 核对实际前缀、环境及映射，不要移除验证条件。
+- Edge：本次 API 密钥记录到期日 **2027-03-09**，到期前在 Partner Center 轮换，更新 edge 环境的密钥；核实新凭据有效后再停用旧凭据。
+- 失败先查相应后台。如果已送审，不重复提交；如果已有上传草稿，先核对包再决定是否从后台继续。只有确认未上传时才在 Actions 重跑失败的商店任务，不重建 Release。需要改运行代码时发新版本。
+
+## 初次配置与恢复
+
 只在 main 合入并验收后，由维护者推送与 manifest.json 一致的正式标签（例如 v3.4.0）。普通提交不发布。Actions → Extension release → Run workflow 只运行本地模拟测试和打包，不创建 Release 或送审。
 
 1. 同步版本号、中英文更新记录、隐私政策和商店资料。确认两个后台没有其他待审提交或需保留的草稿。

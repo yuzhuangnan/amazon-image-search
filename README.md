@@ -4,7 +4,7 @@
 
 在桌面 Chrome 和 Edge 中，用网页图片、截图、剪贴板或本地图片在 Amazon 查找相似商品。
 
-[![Version](https://img.shields.io/badge/version-3.4.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.4.1-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > 本扩展不是 Amazon 官方产品，也不受 Amazon 赞助或认可。Amazon 和 StyleSnap 是其各自权利人的商标或服务名称。
@@ -49,7 +49,7 @@
 
 ### 下载发行版安装包
 
-1. [下载 V3.4.0 稳定安装包](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.4.0/amazon-image-search-v3.4.0-stable.zip)。
+1. [下载 V3.4.1 稳定安装包](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.4.1/amazon-image-search-v3.4.1-stable.zip)。
 2. 解压安装包。
 3. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
 4. 开启“开发者模式”。
@@ -86,6 +86,8 @@ Amazon CDN 图片会使用原图网址快速搜索。其他站外图片若自动
 该功能截取的是当前窗口中的可见区域，不是完整滚动长截图。
 
 ### 搜索剪贴板图片
+
+如果浏览器返回多张图片，扩展不会发送其中任何一张。请只复制一张，再点「再次读取」。复制图片链接不等于复制图片；请在右键菜单选择「复制图片」或「复制图像」。
 
 1. 复制一张图片，或使用系统截图并存入剪贴板。
 2. 在普通网页中点击右键。
@@ -136,6 +138,7 @@ Amazon CDN 图片会使用原图网址快速搜索。其他站外图片若自动
 - [版本更新记录](CHANGELOG.md)
 - [隐私政策](PRIVACY.md)
 - [Chrome / Edge 中英文上架资料](STORE_LISTING.md)
+- [自动发布配置、版本更新步骤和实发记录](AUTOMATION.md)
 - [Chrome / Edge 发布与更新指南](PUBLISHING_GUIDE.md)
 - [Edge 专项发布指南](EDGE_PUBLISHING_GUIDE.md)
 - [商店提交检查清单](STORE_SUBMISSION_CHECKLIST.md)

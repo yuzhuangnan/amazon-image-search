@@ -1,7 +1,7 @@
 # Privacy Policy
 
 Initially effective: August 1, 2026. Last revised: December 27, 2026.
-Source baseline: V3.4.0. [简体中文](PRIVACY.md)
+Source baseline: V3.4.1. [简体中文](PRIVACY.md)
 
 This policy applies to “Find Similar Images for Amazon” (Chinese name: 图片找同款 for Amazon).
 
@@ -32,6 +32,7 @@ if automatic location fails, the extension starts manual area selection instead 
 third-party image URL to Amazon.
 
 Choosing, dropping or pasting an image initiates a search immediately. Other files are not scanned. Clipboard access is user-initiated. Originals larger than 25 MB are rejected.
+If the browser returns multiple clipboard image items, none are sent to Amazon. Multiple formats within a single item count as one image.
 Supported images are converted locally to JPEG and resized to a maximum longest edge of
 2500 pixels when needed. Images still above the processing limit are rejected.
 

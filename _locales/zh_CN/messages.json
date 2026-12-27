@@ -1,6 +1,6 @@
 {
   "extensionName": { "message": "图片找同款 for Amazon" },
-  "extensionDescription": { "message": "右键、框选或读取剪贴板图片，在当前或首选 Amazon 国家站查找相似商品。" },
+  "extensionDescription": { "message": "右键、框选、粘贴或选择本地图片，在 8 个 Amazon 站点查找相似商品。" },
   "commandSearchPageImage": { "message": "选择网页图片并搜索相似商品" },
   "commandCaptureSearch": { "message": "框选截图并搜索相似商品" },
   "commandClipboardSearch": { "message": "读取剪贴板图片并搜索相似商品" },
@@ -25,7 +25,7 @@
   "invalidRedirectMessage": { "message": "请关闭此页面并重新操作。" },
   "optionsTitle": { "message": "Amazon 站点设置" },
   "optionsHeading": { "message": "Amazon 搜图站点" },
-  "optionsDescription": { "message": "在 Amazon 页面操作时优先使用当前站点；站外搜图使用下方设置。" },
+  "optionsDescription": { "message": "支持搜图时优先使用当前 Amazon 站点，否则请手动选择。站外搜图使用下方设置。" },
   "optionsLabel": { "message": "站外搜图默认站点" },
   "save": { "message": "保存" },
   "optionsSaved": { "message": "已保存。" }

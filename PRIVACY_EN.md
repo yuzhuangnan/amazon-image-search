@@ -1,7 +1,7 @@
 # Privacy Policy
 
-Initially effective: August 1, 2026. Last revised: November 4, 2026.
-Source baseline: V3.3.0. [简体中文](PRIVACY.md)
+Initially effective: August 1, 2026. Last revised: December 27, 2026.
+Source baseline: V3.4.0. [简体中文](PRIVACY.md)
 
 This policy applies to “Find Similar Images for Amazon” (Chinese name: 图片找同款 for Amazon).
 
@@ -16,7 +16,7 @@ or unrelated data-use purpose.
 
 - The image URL selected by the user, and page content/element positions needed to locate it.
 - Visible pixels of a selected image or a manually selected area of the active tab.
-- An image from the clipboard, only after the user explicitly selects clipboard search.
+- A file chosen or dropped into the popup, an image pasted there, or an image read on an explicit clipboard search.
 - Temporary source type, task state, random task identifier and creation time needed for handoff and cleanup.
 - Preferred and recent Amazon marketplace domains, and browser language/region used to infer a target marketplace. Marketplace preferences may remain locally and are not a complete browsing-history record.
 
@@ -31,7 +31,7 @@ usernames or passwords are rejected. Other selected images use locally captured 
 if automatic location fails, the extension starts manual area selection instead of sending the
 third-party image URL to Amazon.
 
-Clipboard images are read only on request. Originals larger than 25 MB are rejected.
+Choosing, dropping or pasting an image initiates a search immediately. Other files are not scanned. Clipboard access is user-initiated. Originals larger than 25 MB are rejected.
 Supported images are converted locally to JPEG and resized to a maximum longest edge of
 2500 pixels when needed. Images still above the processing limit are rejected.
 
@@ -73,8 +73,7 @@ All extension logic is packaged locally. The extension does not download or exec
 
 ## 7. User controls
 
-The extension does not automatically scan or upload images in the background. A context-menu
-action or configured shortcut is required. Users may decline clipboard access, use another
+The extension does not automatically scan or upload images in the background. A popup action, context-menu action or configured shortcut is required. The extension recognizes 23 Amazon sites and offers eight destinations. Unsupported sites require a manual choice. Cancel the choice to send nothing. A one-time choice does not change your default. Users may decline clipboard access, use another
 entry point, change marketplace preferences or shortcuts, dismiss the current status notice,
 disable the extension, or uninstall it. Dismissing a notice does not undo an image already sent.
 

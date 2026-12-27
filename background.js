@@ -81,13 +81,22 @@ if (chrome.commands?.onCommand?.addListener) {
 }
 
 async function openClipboardReader(tab) {
-  const marketplace = await resolveMarketplace(tab?.url);
+  const marketplace = await chooseMarketplace(tab);
+  if (!marketplace) return;
   const url = new URL(chrome.runtime.getURL("clipboard.html"));
   url.searchParams.set("marketplace", marketplace);
   await chrome.tabs.create({ url: url.href });
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "POPUP_CAPTURE" && sender.url === chrome.runtime.getURL("popup.html")) {
+    chrome.tabs.query({active: true, currentWindow: true}).then(([tab]) => {
+      if (!tab || tab.id !== message.tabId) throw new Error(bilingual("请重新打开弹窗。", "Reopen the popup."));
+      return startCapture(tab, requireSearchHost(message.marketplace));
+    }).then(() => sendResponse({ok:true}), error => sendResponse({ok:false,error:error.message}));
+    return true;
+  }
+
   if (message?.type === "CAPTURE_SELECTION") {
     captureSelection(message, sender.tab)
       .then(() => sendResponse({ ok: true }))
@@ -187,7 +196,8 @@ async function runSmartFallback(fallback = {}) {
 
 async function searchAnyImage(info, tab) {
   const imageUrl = info.srcUrl || "";
-  const marketplace = await resolveMarketplace(tab?.url);
+  const marketplace = await chooseMarketplace(tab);
+  if (!marketplace) return;
 
   // Amazon's own CDN can be handed to StyleSnap directly. It is faster than
   // taking a screenshot and does not suffer from third-party hotlink rules.
@@ -197,14 +207,12 @@ async function searchAnyImage(info, tab) {
       await searchPublicImage(normalizedImageUrl, marketplace);
       return;
     }
-    await searchVisibleImageLocally(imageUrl, tab, info.frameId ?? 0);
-    return;
   }
 
-  await searchVisibleImageLocally(imageUrl, tab, info.frameId ?? 0);
+  await searchVisibleImageLocally(imageUrl, tab, info.frameId ?? 0, marketplace);
 }
 
-async function searchVisibleImageLocally(imageUrl, tab, frameId = 0, reuseTabId) {
+async function searchVisibleImageLocally(imageUrl, tab, frameId, marketplace) {
   // For every other standard webpage image, crop the pixels that the user can
   // actually see. This also works for blob/data URLs, signed URLs, login-only
   // images and sites that block Amazon's servers from fetching their images.
@@ -222,7 +230,7 @@ async function searchVisibleImageLocally(imageUrl, tab, frameId = 0, reuseTabId)
           selection.viewport,
           tab,
           "right-click-image",
-          reuseTabId
+          undefined, marketplace
         );
         return "local-upload";
       }
@@ -235,14 +243,14 @@ async function searchVisibleImageLocally(imageUrl, tab, frameId = 0, reuseTabId)
   // not the top-level screenshot. Avoid guessing or sending a possibly private
   // iframe URL to Amazon; let the user explicitly frame the visible pixels.
   if (frameId !== 0) {
-    await startCapture(tab);
+    await startCapture(tab, marketplace);
     return "manual-capture";
   }
 
   // Chrome cannot expose a reliable element rectangle for some iframe/canvas
   // cases. Never hand a third-party image URL to StyleSnap: starting the
   // existing selection tool lets the user explicitly frame visible pixels.
-  await startCapture(tab);
+  await startCapture(tab, marketplace);
   return "manual-capture";
 }
 
@@ -309,14 +317,21 @@ async function searchPublicImage(imageUrl, marketplace) {
   });
 }
 
-async function startCapture(tab) {
+async function startCapture(tab, marketplace = null) {
   if (!tab?.id || !/^https?:/i.test(tab.url || "")) {
     await openErrorPage(bilingual("这个页面不允许扩展截图，请在普通网页中使用。", "Extensions cannot capture this page. Use a regular webpage."));
     return;
   }
 
+  marketplace = marketplace ? requireSearchHost(marketplace) : await chooseMarketplace(tab);
+  if (!marketplace) return;
   try {
     await replaceInjectedCss(tab.id, "capture.css");
+    await chrome.scripting.executeScript({
+      target: {tabId: tab.id},
+      func: site => { window.__aisCaptureSite = site; },
+      args: [marketplace]
+    });
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       files: ["capture.js"]
@@ -353,15 +368,17 @@ async function captureSelection(message, tab) {
     throw new Error(bilingual("截图区域太小，请重新框选。", "The selected area is too small. Select it again."));
   }
 
-  await captureRectAndSearch(rect, viewport, tab, "capture");
+  await captureRectAndSearch(rect, viewport, tab, "capture", undefined, message.marketplace);
 }
 
-async function captureRectAndSearch(rect, viewport, tab, source, reuseTabId) {
+async function captureRectAndSearch(rect, viewport, tab, source, reuseTabId, marketplace) {
   if (!tab?.id || !tab?.windowId) {
     throw new Error(bilingual("无法确定要截图的窗口。", "Unable to identify the window to capture."));
   }
 
   validateCaptureGeometry(rect, viewport);
+  marketplace = marketplace ? requireSearchHost(marketplace) : await chooseMarketplace(tab);
+  if (!marketplace) return;
   const currentTab = await chrome.tabs.get(tab.id);
   if (
     !currentTab?.active ||
@@ -374,7 +391,7 @@ async function captureRectAndSearch(rect, viewport, tab, source, reuseTabId) {
   const screenshot = await chrome.tabs.captureVisibleTab(tab.windowId, {
     format: "png"
   });
-  const pending = await prepareLocalImageUpload(source, reuseTabId, tab.url);
+  const pending = await prepareLocalImageUpload(source, reuseTabId, marketplace);
 
   try {
     const blob = await (await fetch(screenshot)).blob();
@@ -535,11 +552,12 @@ async function queueLocalImage(dataUrl, source = "local", reuseTabId, requestedM
     throw new Error(bilingual("图片处理后仍然过大，请先缩小图片或改用框选截图。", "The processed image is still too large. Resize it or use area capture."));
   }
 
-  const pending = await prepareLocalImageUpload(source, reuseTabId, undefined, requestedMarketplace);
+  const pending = await prepareLocalImageUpload(source, reuseTabId, requestedMarketplace);
   await completeLocalImageUpload(pending, dataUrl);
 }
 
-async function prepareLocalImageUpload(source = "local", reuseTabId, sourceTabUrl, requestedMarketplace) {
+async function prepareLocalImageUpload(source = "local", reuseTabId, requestedMarketplace) {
+  const marketplace = requireSearchHost(requestedMarketplace);
   const id = crypto.randomUUID();
   const storageKey = `pendingUpload:${id}`;
   await chrome.storage.local.set({
@@ -550,7 +568,6 @@ async function prepareLocalImageUpload(source = "local", reuseTabId, sourceTabUr
     }
   });
   await cleanupOldUploads();
-  const marketplace = await resolveMarketplace(sourceTabUrl, requestedMarketplace);
   const targetUrl = `${stylesnapUrl(marketplace)}${UPLOAD_HASH}${encodeURIComponent(id)}`;
   if (reuseTabId) {
     await chrome.tabs.update(reuseTabId, { url: targetUrl });
@@ -562,19 +579,18 @@ async function prepareLocalImageUpload(source = "local", reuseTabId, sourceTabUr
 }
 
 function stylesnapUrl(marketplace) {
-  return `https://${normalizeAmazonMarketplace(marketplace) || "www.amazon.com"}/stylesnap`;
+  return `https://${requireSearchHost(marketplace)}/stylesnap`;
 }
 
-async function resolveMarketplace(sourceUrl, requestedMarketplace) {
-  const requested = normalizeAmazonMarketplace(requestedMarketplace);
-  if (requested) {
-    await chrome.storage.local.set({ lastAmazonMarketplace: requested });
-    return requested;
-  }
+function requireSearchHost(host) {
+  if (!SEARCH_HOSTS.has(host)) throw new Error(bilingual("请先选择支持搜图的站点。", "Choose a supported marketplace first."));
+  return host;
+}
 
+async function resolveMarketplace(sourceUrl) {
   const current = normalizeAmazonMarketplace(sourceUrl);
   if (current) {
-    await chrome.storage.local.set({ lastAmazonMarketplace: current });
+    if (SEARCH_HOSTS.has(current)) await chrome.storage.local.set({ lastAmazonMarketplace: current });
     return current;
   }
 
@@ -582,11 +598,71 @@ async function resolveMarketplace(sourceUrl, requestedMarketplace) {
     "preferredAmazonMarketplace",
     "lastAmazonMarketplace"
   ]);
-  const preferred = normalizeAmazonMarketplace(stored.preferredAmazonMarketplace);
-  if (preferred) return preferred;
-  const recent = normalizeAmazonMarketplace(stored.lastAmazonMarketplace);
-  if (recent) return recent;
-  return marketplaceFromLocale(chrome.i18n.getUILanguage());
+  return searchCandidate("", stored, chrome.i18n.getUILanguage());
+}
+
+async function chooseMarketplace(tab) {
+  const candidate = await resolveMarketplace(tab?.url);
+  if (SEARCH_HOSTS.has(candidate)) return candidate;
+  const message = selectionHint(candidate, isChineseUi);
+  try {
+    const [{result} = {}] = await chrome.scripting.executeScript({
+      target: {tabId: tab.id},
+      func: showSiteDialog,
+      args: [SEARCH_SITES, message, isChineseUi]
+    });
+    return result ? requireSearchHost(result) : null;
+  } catch {
+    throw new Error(message + bilingual("请从插件图标选择。", " Open the extension popup to choose."));
+  }
+}
+
+// Runs in Chrome's isolated world. No image or clipboard data enters the dialog.
+function showSiteDialog(sites, message, zh) {
+  window.__aisCloseSites?.();
+  return new Promise(resolve => {
+    const host = document.createElement("div");
+    const root = host.attachShadow({mode:"closed"});
+    const dialog = document.createElement("dialog");
+    dialog.style.cssText = "width:min(360px,80vw);padding:22px;border:0;border-radius:16px;background:white;color:#152940;font:15px/1.6 system-ui;box-shadow:0 8px 48px #10203045";
+    dialog.setAttribute("aria-label", message);
+    const grid = document.createElement("div");
+    grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0";
+    const finish = value => {
+      if (!host.isConnected) return;
+      clearTimeout(timer);
+      delete window.__aisCloseSites;
+      dialog.close();
+      host.remove();
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve(value)));
+    };
+    const cancel = () => finish(null);
+    const timer = setTimeout(cancel, 60000);
+    window.__aisCloseSites = cancel;
+    function button(label, value) {
+      const el = document.createElement("button");
+      el.textContent = label;
+      el.style.cssText = "background:#f2f6fa;color:#163858;border:1px solid #ccd6df;border-radius:9px;cursor:pointer;font:14px system-ui;padding:10px";
+      el.onclick = event => { if (event.isTrusted) finish(value); };
+      return el;
+    }
+    for (const [site, label] of sites) {
+      const item = button(label.split(" / ")[zh ? 1 : 0], site);
+      const domain = document.createElement("small");
+      domain.style.cssText = "display:block;color:#526578;margin-top:3px";
+      domain.textContent = site.slice(4);
+      item.append(domain);
+      grid.append(item);
+    }
+    const close = button(zh ? "取消" : "Cancel", null);
+    close.style.width = "100%";
+    close.autofocus = true;
+    dialog.append(message, grid, close);
+    dialog.oncancel = cancel;
+    root.append(dialog);
+    document.documentElement.append(host);
+    dialog.showModal();
+  });
 }
 
 async function completeLocalImageUpload(pending, dataUrl) {

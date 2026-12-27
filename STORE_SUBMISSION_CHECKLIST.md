@@ -1,13 +1,13 @@
 # Chrome / Edge 提交检查清单
 
-源码基线：V3.3.0。文档核对：2026-11-04。
+源码基线：V3.4.0。文档核对：2026-12-27。
 未勾选表示尚需在本次提交中验证，不等于已发现失败。
 包内版本、GitHub Release、商店草稿、已发布版本和本机安装版本须分别记录。
 
 ## 1. 包与版本
 
 - [ ] 核对本次目标版本，必须高于商店上一软件包提交版本
-- [ ] V3.3.0 对应商店包名 `amazon-image-search-v3.3.0-store.zip`，文件实际存在且来自对应源码
+- [ ] V3.4.0 对应商店包名 `amazon-image-search-v3.4.0-store.zip`，文件实际存在且来自对应源码
 - [ ] ZIP 根目录直接有 manifest，所有引用脚本、样式、图标、语言资源均齐全
 - [ ] 未包含外层目录、Git、缓存、凭据、软著文件、证件或联系人审阅包
 - [ ] 上传原商店项目，而非重复新建；不把 Source code ZIP 当商店包
@@ -19,17 +19,17 @@
 - [ ] 简体中文和 English 商店详情分别保存，摘要、详细说明、审核说明两种语言一致
 - [ ] 素材文字、国家站设置、可关闭提示和当前功能一致
 - [ ] 按各商店当前图片规格检查尺寸、数量、清晰度；不默认两店规格相同
-- [ ] 未把 `store-assets/raw-runtime` 的 3.0.3 历史截图改标为 3.3.0
+- [ ] 未把 `store-assets/raw-runtime` 的 3.0.3 历史截图改标为 3.4.0
 - [ ] 宣传排版/合成页与真实运行截图明确区分，不声称全部国家站或边界情况已经验证
 
 现有宣传素材：`store-assets/screenshots/`、`store-assets/promo/`；源稿：`store-assets/source/`。
-这些文件的存在不等于已完成 V3.3.0 和两种语言的重新验收。
+这些文件的存在不等于已完成 V3.4.0 和两种语言的重新验收。
 
 ## 3. 隐私和权限
 
 - [ ] 隐私目标页 https://yuzhuangnan.github.io/amazon-image-search/ 在未登录窗口可正常打开
 - [ ] Pages 实际部署内容与中英文政策源文一致；未使用不存在的 `/privacy.html`
-- [ ] 披露主动处理网页图片、可见区域、剪贴板图片，以及传给 Amazon 的网址或图片
+- [ ] 披露主动处理网页图片、可见区域、本地文件和剪贴板图片，以及传给 Amazon 的网址或图片
 - [ ] 披露临时图片/任务和首选/最近国家站设置，不把“不存检测历史”写成“不存任何状态”
 - [ ] 七项权限逐项说明：activeTab、alarms、clipboardRead、contextMenus、scripting、storage、unlimitedStorage
 - [ ] Amazon 主机权限与 manifest 的 23 个域名对应；不宣称各站搜图服务均可用
@@ -64,3 +64,9 @@
 
 保持用户已确认的 Public 意向，不为更新文档擅自更改发布范围。
 详见 [通用指南](PUBLISHING_GUIDE.md)、[Edge 指南](EDGE_PUBLISHING_GUIDE.md) 和 [中英文文案](STORE_LISTING.md)。
+
+## V3.4.0 验收 / Acceptance
+
+- [ ] 弹窗选择、拖入、粘贴单张图片；核对 25 MB 限制及立即发送说明。
+- [ ] 23 个来源站、8 个目标站；加拿大站手选、取消不发送、单次选择不改默认值。
+- [ ] Verify both locales, toolbar uploads, manual choice on unsupported sites, cancellation and unchanged defaults.

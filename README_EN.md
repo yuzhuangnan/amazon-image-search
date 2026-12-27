@@ -4,29 +4,37 @@
 
 A desktop Chrome and Edge extension that finds similar products with Amazon StyleSnap. Start from a webpage image, select a visible screen area, or use an image from the clipboard—without downloading it first.
 
-[![Version](https://img.shields.io/badge/version-3.3.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.4.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > This extension is not an official Amazon product and is not sponsored or endorsed by Amazon. Amazon and StyleSnap are trademarks or service names of their respective owners.
+
+## Quick start
+
+Open the toolbar popup and check the destination. Choose, drop or paste (Ctrl / ⌘ + V) one PNG, JPEG, WebP or GIF file up to 25 MB. The image is sent immediately to the selected Amazon site. Drop a file, not a URL.
 
 ## Features
 
 - **Webpage image search:** Right-click a webpage image and find similar products with Amazon StyleSnap.
 - **Area capture:** Select a visible product area on the current page and search with the captured pixels.
 - **Clipboard search:** Search with an image the user explicitly copied or captured to the clipboard.
-- **Custom shortcuts:** Assign a separate keyboard shortcut to each feature; none are assigned by default.
-- **Local temporary processing:** Captures and clipboard images do not pass through the developer's server or a third-party image host.
+- **Custom shortcuts:** Assign a separate keyboard shortcut to each of the three context-menu actions; none are assigned by default.
+- **Local temporary processing:** Local files, captures and clipboard images do not pass through the developer's server or a third-party image host.
 - **Active result observation:** Each search attempts to observe results or errors. An online URL check timeout dismisses the notice and does not establish failure. Local upload errors include a reason. Notices can be dismissed; no diagnostic history is stored.
-- **Marketplace-aware search:** Actions on an Amazon page stay on that marketplace. Searches from other sites can use the recent marketplace automatically or a fixed marketplace selected in extension settings.
+- **One-time selection:** Choosing a site in the popup does not change your default.
 
 ## How it works
 
 - Only Amazon image CDN URLs use direct online-image search.
 - Other third-party images, including protected, `blob:`, `data:`, signed, or sign-in-only images, are captured locally and uploaded.
 - If the extension cannot locate a third-party image—or encounters a cross-origin iframe, canvas, or video—it starts manual area capture instead of sending the third-party URL to Amazon.
-- Captures and clipboard images are stored temporarily in extension-local storage, deleted after handoff, and scheduled for cleanup after about 30 minutes if an error interrupts the flow.
+- Local files, captures and clipboard images are stored temporarily in extension-local storage, deleted after result confirmation, and scheduled for cleanup after about 30 minutes if an error interrupts the flow.
 
-The target is chosen in this order: the current Amazon page, a marketplace fixed in settings, the most recently used Amazon marketplace, and the browser region. The US store is the default when none can be determined. Open **Extension options** from the browser's extension manager to change this behavior. Search entry points can differ between marketplaces. The extension does not silently switch stores, and 23 configured domains do not mean image search is available or tested on all of them. Online URL searches do not automatically fall back to capture.
+## Search destinations
+
+The extension recognizes 23 Amazon sites. Search destinations are the US, UK, Germany, France, Italy, Spain, Japan and India.
+
+On those eight sites, the current site is the default. On the other 15 (such as Canada), choose a destination before searching. Cancel to send nothing. Elsewhere, the extension uses your fixed preference, recent site or browser region, in that order. An unsupported preference or region requires manual selection. An unknown region defaults to the US. Change your default in Extension options. Online searches never automatically fall back to capture.
 
 ## Install from a browser store
 
@@ -37,7 +45,7 @@ Store installations update automatically after a new version is approved. To tes
 
 ## Install the release package
 
-1. Download the latest stable package from [GitHub Releases](https://github.com/yuzhuangnan/amazon-image-search/releases/latest).
+1. [Download the v3.4.0 stable ZIP](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.4.0/amazon-image-search-v3.4.0-stable.zip).
 2. Extract the ZIP.
 3. Open `chrome://extensions/` in Chrome or `edge://extensions/` in Edge.
 4. Turn on **Developer mode**.
@@ -74,7 +82,7 @@ Copy an image or take a system screenshot, right-click a regular webpage, then c
 
 ## Permissions and privacy
 
-The extension processes an image only after a user activates a context-menu item or keyboard shortcut. Images and task data may be stored temporarily; preferred and recent marketplace domains are retained locally as settings. It does not build browsing-history records or collect passwords, cookies, payment information, or personal profiles; it has no advertising and does not sell user data. See the [English Privacy Policy](PRIVACY_EN.md) or [中文隐私政策](PRIVACY.md).
+The extension processes an image only after a user activates the popup, a context-menu item or a keyboard shortcut. Images and task data may be stored temporarily; preferred and recent marketplace domains are retained locally as settings. It does not build browsing-history records or collect passwords, cookies, payment information, or personal profiles; it has no advertising and does not sell user data. See the [English Privacy Policy](PRIVACY_EN.md) or [中文隐私政策](PRIVACY.md).
 
 ## Documentation and feedback
 

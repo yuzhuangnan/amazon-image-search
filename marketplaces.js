@@ -14,6 +14,21 @@ const AMAZON_MARKETPLACES = [
 ];
 
 const AMAZON_MARKETPLACE_HOSTS = new Set(AMAZON_MARKETPLACES.map(([hostname]) => hostname));
+// Recognizing the source and allowing an upload are separate decisions.
+const SEARCH_HOSTS = new Set(["com", "co.uk", "de", "fr", "it", "es", "co.jp", "in"]
+  .map(suffix => "www.amazon." + suffix));
+const SEARCH_SITES = AMAZON_MARKETPLACES.filter(([host]) => SEARCH_HOSTS.has(host));
+
+function searchCandidate(url, stored, lang) {
+  return normalizeAmazonMarketplace(url) ||
+    normalizeAmazonMarketplace(stored.preferredAmazonMarketplace) ||
+    normalizeAmazonMarketplace(stored.lastAmazonMarketplace) || marketplaceFromLocale(lang);
+}
+
+function selectionHint(host, zh) {
+  return zh ? `${host.slice(4)} 暂不支持搜图，请选择其他站点。`
+    : `Image search is unavailable on ${host.slice(4)}. Choose a site for this search.`;
+}
 
 function normalizeAmazonMarketplace(value = "") {
   try {

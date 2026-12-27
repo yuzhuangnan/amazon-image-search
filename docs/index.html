@@ -2,17 +2,17 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图片找同款 for Amazon / Find Similar Images for Amazon - Privacy Policy</title><style>body{margin:0;background:#f5f7fa;color:#202124;font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:860px;margin:32px auto;padding:32px;background:white;border:1px solid #ddd;border-radius:12px}nav{padding:12px 0;border-bottom:1px solid #ddd}a{color:#165ca1}h1,h2,h3{line-height:1.4}h2{margin-top:2em}code{background:#f0f2f4;padding:2px 4px}section+section{border-top:3px solid #ddd;margin-top:48px;padding-top:24px}p,li{overflow-wrap:anywhere}@media(max-width:700px){main{margin:0;padding:20px;border:0}}</style></head><body><main><nav><a href="#chinese">简体中文</a> | <a href="#english">English</a></nav>
 <section id="chinese" lang="zh-CN">
 <h1>隐私政策</h1>
-<p>初始生效日期：2026 年 8 月 1 日。最后修订：2026 年 11 月 4 日。 适用源码版本：V3.3.0。<a href="#english">English</a></p>
+<p>初始生效日期：2026 年 8 月 1 日。最后修订：2026 年 12 月 27 日。 适用源码版本：V3.4.0。<a href="#english">English</a></p>
 <p>本隐私政策适用于浏览器扩展“图片找同款 for Amazon”（以下简称“本扩展”），说明本扩展在用户主动发起图片搜索时如何处理信息。</p>
 <h2>一、核心原则</h2>
-<p>本扩展只为一个明确目的处理图片：将用户主动选择的网页图片、网页可见区域截图或剪贴板图片交给 Amazon StyleSnap，以查找相似商品。</p>
+<p>本扩展只为一个明确目的处理图片：将用户主动选择的网页图片、网页可见区域截图、本地文件或剪贴板图片交给 Amazon StyleSnap，以查找相似商品。</p>
 <p>本扩展不提供开发者自有的图片处理服务器，不投放广告，不出售用户数据，也不会为了广告、画像、信用评估或与图片搜索无关的目的处理信息。</p>
 <h2>二、处理的信息</h2>
 <p>根据用户选择的功能，本扩展可能处理以下信息：</p>
 <ol>
 <li><strong>网页图片信息</strong>：用户主动右键选择的图片网址，以及为定位该图片而临时读取的当前网页可见内容和元素位置。</li>
 <li><strong>网页截图</strong>：用户主动框选的当前标签页可见区域，或用户主动选择的网页图片在屏幕上的可见像素。</li>
-<li><strong>剪贴板图片</strong>：仅在用户选择“读取剪贴板图片并在 Amazon 找相似”后读取的图片数据。</li>
+<li><strong>本地与剪贴板图片</strong>：用户选择、拖入或粘贴到弹窗的图片，或主动调用剪贴板搜索时读取的图片。</li>
 <li><strong>临时处理信息</strong>：图片来源类型、处理状态、随机生成的本地任务标识及创建时间，用于在浏览器标签页之间完成一次图片交接和清理任务。</li>
 <li><strong>站点设置</strong>：用户选择的首选 Amazon 国家站、最近使用的 Amazon 国家站域名，以及用于自动选择目标站点的浏览器语言/地区信息。首选和最近站点可在本地保留，不构成完整浏览历史。</li>
 </ol>
@@ -23,19 +23,20 @@
 <p>如果图片网址包含嵌入式用户名或密码，本扩展会拒绝发送，并提示用户改用截图搜索。</p>
 <h3>2. 截图与网页图片搜索</h3>
 <p>对于普通站外图片、<code>blob:</code>、<code>data:</code>、临时签名、登录后可见图片或用户主动框选的区域，本扩展会在设备本地截取并裁剪当前标签页的可见像素，必要时缩小图片，然后交给 Amazon StyleSnap 的图片上传控件。站外图片自动定位失败时，本扩展会启动手动框选，不会把站外图片网址作为查询参数发送给 Amazon。</p>
-<h3>3. 剪贴板图片搜索</h3>
+<h3>3. 本地文件和剪贴板图片搜索</h3>
+<p>在弹窗选站后，选择、拖入或粘贴单张图片即发起搜图。不会扫描其他文件。</p>
 <p>本扩展只在用户主动触发剪贴板搜索后读取剪贴板中的图片。超过 25 MB 的原图会被拒绝；可处理的图片会在本地转换为 JPEG，并在需要时缩小到最长边不超过 2500 像素。处理后仍过大的图片会被拒绝。</p>
 <h2>四、信息传输和第三方</h2>
 <p>完成用户发起的图片搜索需要把以下信息传输给 Amazon：</p>
 <ul>
 <li>Amazon 图片 CDN 的图片网址；或</li>
-<li>用户选择的网页截图、网页图片可见像素或剪贴板图片。</li>
+<li>用户选择的网页截图、网页图片可见像素、本地文件内容或剪贴板图片。</li>
 </ul>
 <p>这些信息直接从用户的浏览器交给 Amazon StyleSnap，不经过开发者自有服务器，也不上传至开发者控制的第三方图床。</p>
 <p>Amazon 收到信息后的处理适用 Amazon 自身的服务条款和隐私政策。本扩展无法控制 Amazon 的搜索结果、可用地区、账号要求、保存期限或后续处理方式。用户可在发起搜索前查阅 <a href="https://www.amazon.com/privacy">Amazon 隐私声明</a>。</p>
 <p>除上述为完成用户主动请求所必需的 Amazon 传输外，开发者不会向其他第三方出售、出租或共享这些图片用于广告或营销。</p>
 <h2>五、本地存储和保留期限</h2>
-<p>截图和剪贴板图片可能暂存在浏览器扩展的本地存储中，以便在原网页与 Amazon StyleSnap 标签页之间完成交接。</p>
+<p>本地图片、截图和剪贴板图片可能暂存在浏览器扩展的本地存储中，以便在原网页与 Amazon StyleSnap 标签页之间完成交接。</p>
 <ul>
 <li>扩展确认相应本地任务的搜索结果后，会删除对应临时记录；若未能确认，即使页面已有结果也可能保留到过期清理；</li>
 <li>处理失败、页面关闭或流程中断时，异常残留会安排在创建后约 30 分钟清理；</li>
@@ -48,16 +49,17 @@
 <ul>
 <li><code>contextMenus</code>：显示网页图片、框选截图和剪贴板图片三种搜图入口；</li>
 <li><code>activeTab</code>：仅在用户主动触发后访问当前标签页；</li>
-<li><code>scripting</code>：在当前标签页临时运行图片定位或截图框选界面；</li>
+<li><code>scripting</code>：在当前标签页临时运行站点选择、图片定位或截图框选界面；</li>
 <li><code>clipboardRead</code>：仅在用户主动选择剪贴板搜索后读取图片；</li>
 <li><code>storage</code>：临时保存待处理图片和任务状态，以及保留首选/最近国家站设置；</li>
 <li><code>unlimitedStorage</code>：避免较大截图或短时间连续处理图片时超过较小的默认本地存储限额；</li>
 <li><code>alarms</code>：安排清理超过保留时间的临时图片记录；</li>
-<li>支持的 Amazon 国家站：在用户当前、最近使用或设置指定的 Amazon 国家站中寻找图片上传控件并交接用户选择的图片。扩展会在本地保存首选站点或最近站点的域名，不保存浏览历史。</li>
+<li>支持的 Amazon 国家站：识别 23 个来源站，仅在 8 个可选目标站中寻找图片上传控件并交接用户选择的图片。扩展会在本地保存首选站点或最近站点的域名，不保存浏览历史。</li>
 </ul>
 <p>本扩展不会下载或执行远程 JavaScript。扩展逻辑均包含在安装包中。</p>
 <h2>七、用户的选择和控制</h2>
-<p>本扩展不会在后台自动扫描或上传图片。用户必须通过右键菜单或自行配置的快捷键主动触发功能。</p>
+<p>本扩展不会在后台自动扫描或上传图片。用户必须通过工具栏弹窗、右键菜单或自行配置的快捷键主动触发功能。</p>
+<p>不支持的来源站需要先选目标站；取消选站不会发送图片。单次选择不更新默认站点。</p>
 <p>用户可以：</p>
 <ul>
 <li>不触发相关功能，从而不让本扩展处理图片；</li>
@@ -79,7 +81,7 @@
 </section>
 <section id="english" lang="en">
 <h1>Privacy Policy</h1>
-<p>Initially effective: August 1, 2026. Last revised: November 4, 2026. Source baseline: V3.3.0. <a href="#chinese">简体中文</a></p>
+<p>Initially effective: August 1, 2026. Last revised: December 27, 2026. Source baseline: V3.4.0. <a href="#chinese">简体中文</a></p>
 <p>This policy applies to “Find Similar Images for Amazon” (Chinese name: 图片找同款 for Amazon).</p>
 <h2>1. Purpose</h2>
 <p>The extension processes images only to fulfill an image search initiated by the user. It sends the selected image URL or pixels to Amazon StyleSnap to find similar products. It has no developer-operated image server, advertising, data sales, profiling, credit assessment, or unrelated data-use purpose.</p>
@@ -87,14 +89,14 @@
 <ul>
 <li>The image URL selected by the user, and page content/element positions needed to locate it.</li>
 <li>Visible pixels of a selected image or a manually selected area of the active tab.</li>
-<li>An image from the clipboard, only after the user explicitly selects clipboard search.</li>
+<li>A file chosen or dropped into the popup, an image pasted there, or an image read on an explicit clipboard search.</li>
 <li>Temporary source type, task state, random task identifier and creation time needed for handoff and cleanup.</li>
 <li>Preferred and recent Amazon marketplace domains, and browser language/region used to infer a target marketplace. Marketplace preferences may remain locally and are not a complete browsing-history record.</li>
 </ul>
 <p>The extension does not seek to collect or retain browsing history, passwords, authentication cookies, payment information, contacts, precise location, or personal profiles. Images can incidentally contain private content; select only content you intend to send to Amazon.</p>
 <h2>3. Processing</h2>
 <p>Only an Amazon image CDN URL can be sent as an online image-search query. Embedded URL usernames or passwords are rejected. Other selected images use locally captured visible pixels; if automatic location fails, the extension starts manual area selection instead of sending the third-party image URL to Amazon.</p>
-<p>Clipboard images are read only on request. Originals larger than 25 MB are rejected. Supported images are converted locally to JPEG and resized to a maximum longest edge of 2500 pixels when needed. Images still above the processing limit are rejected.</p>
+<p>Choosing, dropping or pasting an image initiates a search immediately. Other files are not scanned. Clipboard access is user-initiated. Originals larger than 25 MB are rejected. Supported images are converted locally to JPEG and resized to a maximum longest edge of 2500 pixels when needed. Images still above the processing limit are rejected.</p>
 <h2>4. Transmission and third parties</h2>
 <p>The selected Amazon CDN URL or image pixels are transmitted directly from the browser to Amazon StyleSnap. They do not pass through a developer-operated server or image host. Amazon controls its own processing, retention, availability and account requirements under its terms and <a href="https://www.amazon.com/privacy">privacy notice</a>. The extension does not control Amazon&#x27;s results or subsequent use. The developer does not share these images with other parties for advertising or marketing, or sell or rent them.</p>
 <h2>5. Local storage and retention</h2>
@@ -113,7 +115,7 @@
 </ul>
 <p>All extension logic is packaged locally. The extension does not download or execute remote JavaScript.</p>
 <h2>7. User controls</h2>
-<p>The extension does not automatically scan or upload images in the background. A context-menu action or configured shortcut is required. Users may decline clipboard access, use another entry point, change marketplace preferences or shortcuts, dismiss the current status notice, disable the extension, or uninstall it. Dismissing a notice does not undo an image already sent.</p>
+<p>The extension does not automatically scan or upload images in the background. A popup action, context-menu action or configured shortcut is required. The extension recognizes 23 Amazon sites and offers eight destinations. Unsupported sites require a manual choice. Cancel the choice to send nothing. A one-time choice does not change your default. Users may decline clipboard access, use another entry point, change marketplace preferences or shortcuts, dismiss the current status notice, disable the extension, or uninstall it. Dismissing a notice does not undo an image already sent.</p>
 <h2>8. Security</h2>
 <p>Processing is limited to the selected content and necessary task information. Images are sent using HTTPS Amazon pages. No guarantee is made that internet transmission or a third-party service is absolutely secure. Avoid selecting unrelated sensitive information.</p>
 <h2>9. Children</h2>

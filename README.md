@@ -2,22 +2,26 @@
 
 [简体中文](README.md) | [English](README_EN.md)
 
-一个适用于桌面版 Chrome 和 Edge 的浏览器扩展。看到商品图片时，可以直接通过右键菜单、框选截图或剪贴板图片，在 Amazon StyleSnap 中查找相似商品，无需先下载图片。
+在桌面 Chrome 和 Edge 中，用网页图片、截图、剪贴板或本地图片在 Amazon 查找相似商品。
 
-[![Version](https://img.shields.io/badge/version-3.3.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.4.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > 本扩展不是 Amazon 官方产品，也不受 Amazon 赞助或认可。Amazon 和 StyleSnap 是其各自权利人的商标或服务名称。
 
+## 快速开始
+
+点击工具栏图标，确认搜索站点后，选择、拖入或粘贴（Ctrl / ⌘ + V）一张图片。选图后立即发送至所选 Amazon 站点。支持 PNG、JPEG、WebP、GIF，单张不超过 25 MB。请拖入图片文件，不是网址。
+
 ## 功能
 
-- **网页图片搜索**：在任意网页图片上点击右键，将图片交给 Amazon StyleSnap 查找相似商品。
+- **网页图片搜索**：在允许扩展访问的网页图片上点击右键，将图片交给 Amazon StyleSnap 查找相似商品。
 - **框选截图搜索**：框选当前网页中可见的商品区域，再进行图片搜索。
 - **剪贴板图片搜索**：读取用户主动复制或截图到剪贴板中的图片并搜索。
-- **自定义快捷键**：三个功能均可单独设置快捷键，默认不占用任何按键。
-- **本地临时处理**：截图和剪贴板图片不会经过开发者服务器或第三方图床。
+- **自定义快捷键**：三个右键功能均可单独设置快捷键，默认不占用任何按键。
+- **本地临时处理**：本地文件、截图和剪贴板图片不会经过开发者服务器或第三方图床。
 - **主动结果观察**：每次搜图尝试观察 Amazon 页面结果或错误。在线 URL 确认超时会关闭提示，不等于搜索失败；本地上传异常会说明原因。提示可手动关闭，不保存检测历史。
-- **国家站自动跟随**：在 Amazon 页面触发时沿用当前国家站；站外搜图可自动使用最近站点，也可在扩展设置中固定目标站点。
+- **单次选站**：弹窗选站只对本次操作有效，不改默认设置。
 
 ## 工作方式
 
@@ -26,12 +30,13 @@
 - 只有 Amazon 图片 CDN 使用公开图片网址快速搜索；
 - 普通站外图片、`blob:`、`data:`、临时签名或登录后可见图片，会在本地截取可见内容后上传；
 - 站外图片自动定位失败，或遇到无法可靠识别的跨域 iframe、Canvas、视频画面时，会进入手动框选模式，不会把站外图片网址交给 Amazon；
-- 截图和剪贴板图片会暂存在扩展本地存储中，成功交接后立即删除，异常残留会安排在约 30 分钟后清理。
+- 本地文件、截图和剪贴板图片会暂存在扩展本地存储中，确认结果后删除，异常残留会安排在约 30 分钟后清理。
 
-目标 Amazon 站点按以下顺序决定：当前 Amazon 页面、设置中固定的站点、最近
-使用的 Amazon 站点、浏览器地区推断结果；仍无法判断时使用美国站。可在扩展
-管理页打开“扩展程序选项”修改设置。不同国家站的搜图入口可能并不一致，扩展
-会尽力说明已观察到的错误，不会静默切换到其他站点。配置的 23 个国家站域名不等于所有站点均可用或已通过测试。
+## 搜索站点
+
+扩展识别 23 个 Amazon 来源站。可搜索的 8 站：美国、英国、德国、法国、意大利、西班牙、日本、印度。
+
+在这 8 站默认使用当前站。在其余 15 站（例如加拿大），右键或快捷键搜图时请先选站，取消不会发送图片。弹窗也需先选站才能使用。站外依次参考固定站点、最近站点和浏览器地区；旧设置或推断站点不受支持时需手选。地区未知时默认美国。可在扩展选项中修改站外默认站点。
 
 ## 安装
 
@@ -44,7 +49,7 @@
 
 ### 下载发行版安装包
 
-1. 从 [GitHub Releases](https://github.com/yuzhuangnan/amazon-image-search/releases/latest) 下载最新稳定安装包。
+1. [下载 V3.4.0 稳定安装包](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.4.0/amazon-image-search-v3.4.0-stable.zip)。
 2. 解压安装包。
 3. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
 4. 开启“开发者模式”。
@@ -106,12 +111,12 @@ Amazon CDN 图片会使用原图网址快速搜索。其他站外图片若自动
 
 ## 权限与隐私
 
-扩展仅在用户主动触发右键菜单或快捷键时处理图片。
+扩展仅在用户主动使用工具栏弹窗、右键菜单或快捷键时处理图片。
 
 | 权限 | 用途 |
 | --- | --- |
 | `contextMenus` | 显示三种搜图入口 |
-| `activeTab` / `scripting` | 定位图片及显示截图框选层 |
+| `activeTab` / `scripting` | 定位图片、显示选站或截图框选界面 |
 | `clipboardRead` | 在用户选择剪贴板搜索后读取图片 |
 | `storage` / `unlimitedStorage` | 临时保存图片与任务；保存首选/最近国家站设置 |
 | `alarms` | 安排清理异常残留的临时图片 |

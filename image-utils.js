@@ -1,0 +1,59 @@
+const MAX_INPUT_BYTES = 25 * 1024 * 1024;
+const MAX_IMAGE_SIDE = 2500;
+const MAX_OUTPUT_BYTES = 10 * 1024 * 1024;
+
+async function normalizeImage(blob) {
+  if (blob.size > MAX_INPUT_BYTES) {
+    throw new Error(bilingual("图片超过 25 MB，请先缩小图片或改用框选截图。", "The image exceeds 25 MB. Resize it or use area capture."));
+  }
+
+  const objectUrl = URL.createObjectURL(blob);
+  const image = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error(bilingual("无法解码图片。", "The image could not be decoded.")));
+      image.src = objectUrl;
+    });
+
+    if (!image.naturalWidth || !image.naturalHeight) {
+      throw new Error(bilingual("图片尺寸无效。", "The image has invalid dimensions."));
+    }
+    const scale = Math.min(
+      1,
+      MAX_IMAGE_SIDE / Math.max(image.naturalWidth, image.naturalHeight)
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error(bilingual("浏览器无法创建图片处理画布。", "The browser could not create an image-processing canvas."));
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const output = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (value) => value ? resolve(value) : reject(new Error(bilingual("图片压缩失败。", "Image compression failed."))),
+        "image/jpeg",
+        0.9
+      );
+    });
+    if (output.size > MAX_OUTPUT_BYTES) {
+      throw new Error(bilingual("图片处理后仍然过大，请先缩小图片或改用框选截图。", "The processed image is still too large. Resize it or use area capture."));
+    }
+    return blobToDataUrl(output);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error(bilingual("无法读取这张图片。", "Unable to read this image.")));
+    reader.readAsDataURL(blob);
+  });
+}

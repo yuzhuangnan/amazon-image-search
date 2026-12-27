@@ -1,5 +1,7 @@
 (() => {
   const msg = (key, fallback) => chrome.i18n.getMessage(key) || fallback;
+  const marketplace = window.__aisCaptureSite;
+  delete window.__aisCaptureSite;
   const ROOT_ID = "amazon-image-search-capture-root";
   window.__amazonImageSearchCaptureCleanup?.();
   window.__amazonImageSearchPickerCleanup?.();
@@ -59,6 +61,7 @@
     if (action === "confirm" && currentRect) {
       const payload = {
         type: "CAPTURE_SELECTION",
+          marketplace,
         rect: currentRect,
         viewport: {
           width: window.innerWidth,

@@ -27,6 +27,7 @@
 
   async function startLocalUpload() {
     await waitForDocumentRoot();
+    if (showVerificationNotice()) return;
     if (hasVerifiedSearchResults()) {
       await finishLocalUploadSuccess();
       return;
@@ -48,7 +49,7 @@
       }
       const blocker = findAmazonFailure();
       if (blocker) {
-        showStatus(`${bilingual("图片交接失败：", "Image handoff failed: ")}${blocker}`, true);
+        showStatus(blocker, true);
         return;
       }
 
@@ -102,6 +103,7 @@
 
   async function checkOnlineSearch() {
     await waitForDocumentRoot();
+    if (showVerificationNotice()) return;
     if (!isAmazonImageUrl(onlineImageUrl)) {
       showStatus(
         bilingual("在线图片检测失败：在线 URL 搜索只允许使用 Amazon 图片 CDN 地址。", "Online-image check failed: URL search is allowed only for Amazon image CDN addresses."),
@@ -116,7 +118,7 @@
     while (Date.now() < deadline) {
       const blocker = findAmazonFailure();
       if (blocker) {
-        showStatus(`${bilingual("在线图片搜索失败：", "Online-image search failed: ")}${blocker}`, true);
+        showStatus(blocker, true);
         return;
       }
       if (hasVerifiedSearchResults(onlineImageUrl)) {
@@ -143,6 +145,7 @@
   async function waitForPreparedImage() {
     const deadline = Date.now() + CHECK_TIMEOUT_MS;
     while (Date.now() < deadline) {
+      if (showVerificationNotice()) return null;
       const stored = await chrome.storage.local.get(storageKey);
       const record = stored[storageKey];
 
@@ -291,13 +294,27 @@
     }
   }
 
-  function findAmazonFailure() {
-    if (
-      document.querySelector(
+  function needsVerification() {
+    return /^\/(?:checkpoint|errors\/validateCaptcha)(?:\/|$)/i.test(location.pathname) ||
+      Boolean(document.querySelector(
         'form[action*="validateCaptcha"], input[name="cvf_captcha_input"]'
-      )
-    ) {
-      return bilingual("Amazon 要求完成人机验证，请完成验证后重新搜图。", "Amazon requires human verification. Complete it, then search again.");
+      ));
+  }
+
+  function verificationNotice() {
+    return bilingual("Amazon 要求完成人机验证，请完成验证后重新搜图。", "Amazon requires human verification. Complete it, then search again.");
+  }
+
+  function showVerificationNotice() {
+    if (!needsVerification()) return false;
+    showStatus(verificationNotice(), true);
+    return true;
+  }
+
+  function findAmazonFailure() {
+    if (needsVerification()) return verificationNotice();
+    if (/^page not found$/i.test((document.title || "").trim())) {
+      return bilingual("当前 Amazon 站点未找到搜图页面，请稍后重试或手动选择其他站点。", "Image search page not found on this Amazon site. Try again later or choose another site.");
     }
 
     const matcher =

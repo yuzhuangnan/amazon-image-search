@@ -2,11 +2,31 @@
 
 本文件记录“图片找同款 for Amazon”的主要版本变化。完整提交历史可在 [GitHub Commits](https://github.com/yuzhuangnan/amazon-image-search/commits/main/) 查看。
 
+## 3.4.0
+
+### 简体中文
+
+- 点击工具栏图标，可选择、拖入或粘贴单张图片，也可直接框选或读取剪贴板。支持 PNG、JPEG、WebP 和 GIF，单张不超过 25 MB。
+- 识别 23 个 Amazon 来源站，搜图目标为美国、英国、德国、法国、意大利、西班牙、日本、印度。其他 Amazon 站点先手动选站；取消不发送，本次选择不改默认设置。
+- 改进人机验证和页面不存在时的提示。没有新增浏览器权限。
+
+安装：下载 **amazon-image-search-v3.4.0-stable.zip** 并解压，在 Chrome 或 Edge 扩展管理页开启开发者模式，选择“加载已解压的扩展程序”，选中含 manifest.json 的文件夹。
+
+### English
+
+- Choose, drop or paste one image in the toolbar popup, or use area capture or clipboard search. Supports PNG, JPEG, WebP and GIF up to 25 MB.
+- Recognizes 23 Amazon sites and offers eight search destinations: the US, UK, Germany, France, Italy, Spain, Japan and India. On other Amazon sites, choose a destination first. Cancel to send nothing. One-time choices do not change defaults.
+- Improved notices for human verification and missing pages. No new browser permissions.
+
+Install: extract **amazon-image-search-v3.4.0-stable.zip**, enable Developer mode on the Chrome or Edge extensions page, then choose **Load unpacked** and select the folder containing manifest.json.
+
+商店提交包 / Store submission: **amazon-image-search-v3.4.0-store.zip**.
+
 ## 3.3.0
 
-### 当前行为说明 / Current behavior
+### 该版行为说明 / Version notes
 
-以下说明以当前 V3.3.0 源码为准；下方条目保留该版本的改进过程，不表示每次检测都能得到确定结论。
+以下说明以 V3.3.0 源码为准；下方条目保留该版本的改进过程，不表示每次检测都能得到确定结论。
 
 - 在线 URL 搜索不再自动截图回退或切换站点。确认超时移除提示，不代表搜索失败；只在观察到明确错误时提示原因。
 - 本地上传仍会在控件缺失、交接异常或结果确认超时时显示原因；页面识别不保证零误判，以 Amazon 实际结果为准。

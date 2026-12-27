@@ -8,7 +8,7 @@ try {
   parsed = null;
 }
 
-if (normalizeAmazonMarketplace(parsed?.hostname)) {
+if (parsed?.protocol === "https:" && SEARCH_HOSTS.has(parsed.hostname) && parsed.pathname === "/stylesnap") {
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => location.replace(parsed.href));
   });

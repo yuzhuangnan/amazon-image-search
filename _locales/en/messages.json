@@ -1,6 +1,6 @@
 {
   "extensionName": { "message": "Find Similar Images for Amazon" },
-  "extensionDescription": { "message": "Find similar products in the current or preferred Amazon marketplace from a webpage, capture, or clipboard image." },
+  "extensionDescription": { "message": "Right-click, capture, paste or choose a local image to find similar products on one of eight Amazon marketplaces." },
   "commandSearchPageImage": { "message": "Select a webpage image and find similar products" },
   "commandCaptureSearch": { "message": "Select a screen area and find similar products" },
   "commandClipboardSearch": { "message": "Find similar products from a clipboard image" },
@@ -25,7 +25,7 @@
   "invalidRedirectMessage": { "message": "Close this page and try again." },
   "optionsTitle": { "message": "Amazon marketplace settings" },
   "optionsHeading": { "message": "Amazon marketplace for image search" },
-  "optionsDescription": { "message": "Actions on an Amazon page use that marketplace. Searches from other sites use the setting below." },
+  "optionsDescription": { "message": "Use the current Amazon site when supported. Otherwise, choose a site manually. The setting below applies outside Amazon." },
   "optionsLabel": { "message": "Default marketplace for other sites" },
   "save": { "message": "Save" },
   "optionsSaved": { "message": "Saved." }

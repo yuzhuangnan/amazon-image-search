@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Amazon Image Search</title>
+<link rel="stylesheet" href="popup.css">
+<header><img src="icons/icon-48.png" width="32" height="32" alt=""><strong id="title"></strong><button id="settings"></button></header>
+<label for="site" id="label"></label>
+<select id="site" disabled></select>
+<input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp,image/gif">
+<button id="drop" disabled>
+<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21V4m-7 7 7-7 7 7M5 19v6q0 3 3 3h16q3 0 3-3v-6"/></svg>
+<b id="choose"></b><span id="paste"></span></button>
+<div><button id="capture" disabled></button><button id="clipboard" disabled></button></div>
+<p role="status" id="status"></p>
+<script src="marketplaces.js"></script>
+<script src="image-utils.js"></script>
+<script src="popup.js"></script>
+</html>

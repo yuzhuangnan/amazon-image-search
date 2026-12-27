@@ -1,6 +1,6 @@
 # Chrome / Edge 插件商店上架资料（中英文）
 
-源码基线：V3.3.0。文档同步：2026-11-04。后台两种语言须分别保存；本文件不代表已发布。
+源码基线：V3.4.0。文档同步：2026-12-27。后台两种语言须分别保存；本文件不代表已发布。
 
 ## 简体中文 / Chinese (Simplified)
 
@@ -10,7 +10,7 @@
 
 ## 简短说明
 
-右键、框选或读取剪贴板图片，在当前或首选 Amazon 国家站查找相似商品。
+右键、框选、粘贴或选择本地图片，在 8 个 Amazon 站点查找相似商品。
 
 ## 详细说明
 
@@ -18,23 +18,25 @@
 
 主要功能：
 
+- 点击工具栏图标，选择、拖入或粘贴一张 PNG、JPEG、WebP 或 GIF 图片（不超过 25 MB），立即发送至所选站点；
+
 - 在允许扩展访问的普通网页图片上右键，选择“在 Amazon 找相似商品”；
 - 仅对 Amazon 图片 CDN 使用规范化原图网址搜索；
 - 对站外、防盗链、Blob、Data URL 或登录后图片自动截图并搜索；
 - 支持手动框选网页可见区域；
 - 支持读取用户主动复制到剪贴板中的图片；
-- 在 Amazon 页面触发时使用当前国家站，站外搜图可自动使用最近站点或固定站点；
+- 识别 23 个 Amazon 来源站，支持美国、英国、德国、法国、意大利、西班牙、日本、印度搜图。其他 Amazon 站点需手动选择目标站；取消不发送，单次选择不改默认设置；
 - 尝试观察结果或错误，状态提示可关闭；在线确认超时关闭提示，不自动判为搜索失败，也不自动截图回退；
 - 图片不经过开发者服务器或第三方图床。
 
-使用前请确保可以正常访问目标 Amazon 国家站的图片搜索页面。23 个配置域名不保证各站搜图持续可用。搜索结果、可用地区和处理
+使用前请确保可以正常访问目标 Amazon 国家站的图片搜索页面。搜索结果、可用地区和处理
 速度由 Amazon 提供，可能因账号、地区或页面调整而变化。
 
 本扩展不是 Amazon 官方产品，也不受 Amazon 赞助或认可。
 
 ## 单一用途说明
 
-在用户主动触发时，将其选择的网页图片、网页截图或剪贴板图片交给 Amazon
+在用户主动触发时，将其选择的网页图片、网页截图、本地文件或剪贴板图片交给 Amazon
 StyleSnap，以查找相似商品。
 
 ## 权限说明
@@ -42,19 +44,19 @@ StyleSnap，以查找相似商品。
 - `contextMenus`：在网页右键菜单中显示三种搜图入口。
 - `activeTab`：仅在用户主动触发后访问当前标签页，用于定位或框选图片。
 - `alarms`：安排清理超过保留时间的临时图片记录。
-- `scripting`：在当前标签页临时运行图片定位或截图框选代码。
-- `clipboardRead`：仅在用户点击“读取剪贴板图片”后读取图片。
+- `scripting`：在当前标签页临时显示站点选择、定位图片或框选截图。
+- `clipboardRead`：仅在用户主动调用剪贴板搜索后读取图片。
 - `storage`：临时保存图片与任务，并保存首选和最近国家站域名；这些设置不同于检测历史。
 - `unlimitedStorage`：避免较大截图或短时间连续处理图片时超过本地存储限额；
   临时图片会在成功交接后删除，异常残留会安排在约 30 分钟时清理。浏览器
   关闭或休眠时会在恢复运行后补做。
-- 支持的 Amazon 国家站：在当前、最近使用或设置指定的国家站中，把用户选择
+- 支持的 Amazon 国家站：在选定的搜索目标站中，把用户选择
   的本地图片交给 Amazon 上传控件并检测是否开始搜索。
 
 ## 数据披露建议
 
 如控制台询问是否处理网站内容，选择“是”。网页图片、用户主动框选的网页
-可见区域和为定位图片临时读取的网页内容均属于网站内容。剪贴板图片属于用户
+可见区域和为定位图片临时读取的网页内容均属于网站内容。本地文件与剪贴板图片属于用户
 主动提供的内容。
 
 披露这些信息只用于完成用户主动发起的图片搜索，并会把 Amazon 图片 CDN 网址或图片
@@ -71,7 +73,7 @@ StyleSnap，以查找相似商品。
 
 ## 审核测试说明
 
-1. 打开任意普通 HTTPS 网页。
+1. 在普通 HTTPS 网页打开弹窗选择、粘贴或拖入一张图片。加拿大站应先要求手选，取消不发送。
 2. 在一张图片上右键，选择“在 Amazon 找相似商品”。
 3. 扩展打开目标国家站并交接图片；以 Amazon 实际结果为准，不保证服务在所有环境可用。
 4. 右键页面空白处可测试“截图并在 Amazon 找相似”，框选后点击“确认并搜索”。
@@ -91,13 +93,15 @@ Find Similar Images for Amazon
 
 ### Short description
 
-Find similar Amazon products from a webpage image, selected screen area, or clipboard image.
+Right-click, capture, paste or choose a local image to find similar products on one of eight Amazon marketplaces.
 
 ### Detailed description
 
 Find similar products without downloading the source image first.
 
 Main features:
+
+- Choose, drop or paste a single PNG, JPEG, WebP or GIF up to 25 MB in the toolbar popup to send it immediately to the selected Amazon site.
 
 - Right-click an image on a regular webpage that allows extension access and choose “Find similar products on Amazon”.
 - Use a public image URL only when the image is hosted on an Amazon image CDN.
@@ -106,29 +110,29 @@ Main features:
 - Search with an image the user explicitly copied to the clipboard.
 - Images do not pass through the developer's server or a third-party image host.
 - Attempt to observe results or errors after a user-initiated search. Notices can be dismissed. An online check timeout is inconclusive, not a confirmed failure, and does not trigger automatic capture fallback.
-- Stay on the current Amazon marketplace, or use a recent or fixed marketplace for searches started elsewhere.
+- Recognize 23 Amazon sites. Search in the US, UK, Germany, France, Italy, Spain, Japan and India. Other Amazon sites require a manual choice. Cancel to send nothing. One-time selections leave defaults unchanged.
 
-Amazon StyleSnap controls results, regional availability, and processing speed. The experience can change with account, region, or Amazon page updates. The 23 configured marketplace domains are not a guarantee of image-search availability or completed tests on each marketplace.
+Amazon StyleSnap controls results, regional availability, and processing speed. The experience can change with account, region, or Amazon page updates.
 
 This extension is not an official Amazon product and is not sponsored or endorsed by Amazon.
 
 ### Single purpose
 
-After an explicit user action, send the selected webpage image, visible page capture, or clipboard image to Amazon StyleSnap to find similar products.
+After an explicit user action, send the selected webpage image, visible page capture, local file or clipboard image to Amazon StyleSnap to find similar products.
 
 ### Permission summary
 
 - `contextMenus`: show the three image-search actions.
-- `activeTab` and `scripting`: locate an image or display the area-selection overlay only after a user action.
+- `activeTab` and `scripting`: locate an image or display the site picker or area-selection overlay only after a user action.
 - `clipboardRead`: read an image only after the user selects clipboard search.
 - `storage` and `unlimitedStorage`: temporarily retain a local image during the Amazon handoff; successful handoffs are deleted and interrupted records are scheduled for cleanup after about 30 minutes.
 - `storage` also retains preferred and recent marketplace domains locally, separately from temporary search tasks; no diagnostic history is maintained.
 - `alarms`: schedule cleanup of interrupted temporary-image records.
-- Supported Amazon marketplaces: hand the local image to the current, recent, or configured marketplace and detect whether processing starts.
+- Supported Amazon marketplaces: hand the local image to the selected destination and detect whether processing starts.
 
 ### Privacy disclosure
 
-The extension processes website content and user-provided clipboard images only to complete a user-initiated image search. An Amazon CDN image URL or the image itself is transmitted to Amazon StyleSnap. No image passes through a developer-operated server. Data is not sold or used for advertising, marketing, credit assessment, or unrelated purposes. The extension does not download or execute remote JavaScript.
+The extension processes website content, selected files and clipboard images only to complete a user-initiated image search. An Amazon CDN image URL or the image itself is transmitted to Amazon StyleSnap. No image passes through a developer-operated server. Data is not sold or used for advertising, marketing, credit assessment, or unrelated purposes. The extension does not download or execute remote JavaScript.
 
 Privacy policy:
 
@@ -136,7 +140,7 @@ Deployment target: <https://yuzhuangnan.github.io/amazon-image-search/>. Verify 
 
 ### Reviewer instructions
 
-1. Open any regular HTTPS webpage.
+1. On a regular HTTPS page, choose, paste or drop one image in the popup. On Amazon.ca, expect a manual choice first. Cancel to send nothing.
 2. Right-click an image and choose “Find similar products on Amazon”.
 3. The extension opens Amazon StyleSnap and hands off the image.
 4. Right-click a blank page area to test “Capture an area and search Amazon”, then select “Confirm and search”.

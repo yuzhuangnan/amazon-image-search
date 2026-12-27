@@ -20,12 +20,22 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             git merge-base --is-ancestor HEAD origin/main
-            test "$GITHUB_REF_NAME" = "v$(node -p 'require("./manifest.json").version')"
+            version="v$(node -p 'require("./manifest.json").version')"
+            if [ "$GITHUB_REF_NAME" = v3.4.1-queue ]; then
+              test "$version" = v3.4.1
+              test "$(git rev-parse refs/tags/v3.4.1^{commit})" = a4f4ebe7f7b1fa4a66883aca2f9fbb1241827718
+            else
+              test "$GITHUB_REF_NAME" = "$version"
+            fi
           fi
       - run: node tests/smoke.cjs
       - run: node tests/verification-test.cjs
       - run: node tests/publish.test.mjs
+      - run: node tests/queue.test.mjs
       - run: node scripts/package.mjs
+      - name: Verify original store package for the one-time 3.4.1 queue
+        if: github.ref == 'refs/tags/v3.4.1-queue'
+        run: echo '0857c56101c92ba4cc544b005a9ead4674d713d666f55ff4372d75b5548f7cb7  dist/amazon-image-search-v3.4.1-store.zip' | sha256sum -c -
   release:
     if: github.event_name == 'push'
     needs: check
@@ -38,6 +48,7 @@ jobs:
           persist-credentials: false
       - run: node scripts/package.mjs
       - name: Publish verified assets without replacing existing releases
+        if: github.ref != 'refs/tags/v3.4.1-queue'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -64,10 +75,14 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/chromewebstore
           create_credentials_file: false
-      - run: node scripts/publish.mjs chrome
+      - id: submit
+        run: node scripts/publish.mjs chrome
         env:
           CHROME_TOKEN: ${{ steps.auth.outputs.access_token }}
-  edge:
+      - name: WAITING_FOR_PREVIOUS_REVIEW
+        if: steps.submit.outputs.waiting == 'true'
+        run: exit 75
+  edge-upload:
     needs: release
     if: vars.EDGE_ENABLED == 'true'
     runs-on: ubuntu-latest
@@ -77,7 +92,25 @@ jobs:
         with:
           persist-credentials: false
       - run: node scripts/package.mjs
-      - run: node scripts/publish.mjs edge
+      - run: node scripts/publish.mjs edge-upload
+        if: github.ref != 'refs/tags/v3.4.1-queue'
         env:
           EDGE_CLIENT_ID: ${{ vars.EDGE_CLIENT_ID }}
           EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+  edge-submit:
+    needs: edge-upload
+    if: vars.EDGE_ENABLED == 'true' && (github.ref != 'refs/tags/v3.4.1-queue' || vars.EDGE_QUEUE_TAG == 'v3.4.1')
+    runs-on: ubuntu-latest
+    environment: edge
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: submit
+        run: node scripts/publish.mjs edge-submit
+        env:
+          EDGE_CLIENT_ID: ${{ vars.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      - name: WAITING_FOR_PREVIOUS_REVIEW
+        if: steps.submit.outputs.waiting == 'true'
+        run: exit 75

@@ -1,0 +1,27 @@
+name: Store review queue
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: store-review-queue
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main' && vars.REVIEW_QUEUE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: node scripts/review-queue.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHROME_ENABLED: ${{ vars.CHROME_ENABLED }}
+          EDGE_ENABLED: ${{ vars.EDGE_ENABLED }}
+          EDGE_QUEUE_TAG: ${{ vars.EDGE_QUEUE_TAG }}
+          DRY_RUN: ${{ github.event_name != 'schedule' }}

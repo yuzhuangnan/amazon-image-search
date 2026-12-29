@@ -4,14 +4,22 @@
 
 在桌面 Chrome 和 Edge 中，用网页图片、截图、剪贴板或本地图片在 Amazon 查找相似商品。
 
-[![Version](https://img.shields.io/badge/version-3.4.1-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.5.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > 本扩展不是 Amazon 官方产品，也不受 Amazon 赞助或认可。Amazon 和 StyleSnap 是其各自权利人的商标或服务名称。
 
 ## 快速开始
 
-点击工具栏图标，确认搜索站点后，选择、拖入或粘贴（Ctrl / ⌘ + V）一张图片。选图后立即发送至所选 Amazon 站点。支持 PNG、JPEG、WebP、GIF，单张不超过 25 MB。请拖入图片文件，不是网址。
+点击工具栏图标，确认搜索站点后，选择、拖入或粘贴（Ctrl / ⌘ + V）一张图片。默认选图后立即发送至所选 Amazon 站点。支持 PNG、JPEG、WebP、GIF，单张不超过 25 MB。请拖入图片文件，不是网址。
+
+### 只搜图片中的一件商品
+
+1. 先勾选 **预览与裁剪**，再选图、拖入、粘贴或点击「剪贴板搜图」。此时只在本地预览。
+2. 拖动框选，可从灰色留白开始。拖框内移动，拖四角缩放。「换图」或再次粘贴可替换图片并清除旧选区。
+3. 点 **搜索选区** 仅发送框内图片。选区太小或无效时不能搜索，请重画或点「重置」恢复整图。「取消」不发送。
+
+重新打开弹窗会恢复默认直搜。网页框选、右键和快捷键入口保持原有操作。
 
 ## 功能
 
@@ -49,7 +57,7 @@
 
 ### 下载发行版安装包
 
-1. [下载 V3.4.1 稳定安装包](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.4.1/amazon-image-search-v3.4.1-stable.zip)。
+1. [下载 V3.5.0 稳定安装包](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.5.0/amazon-image-search-v3.5.0-stable.zip)。
 2. 解压安装包。
 3. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
 4. 开启“开发者模式”。

@@ -42,6 +42,56 @@ async function test(lang){
  await els.capture.onclick();await tick();assert.equal(injected.at(-2).args[0],"www.amazon.it");assert.equal(closed,5);
  assert(!writes.some(x=>"lastAmazonMarketplace" in x || "preferredAmazonMarketplace" in x));
  assert.equal(await bg.resolveMarketplace("https://example.org"),"www.amazon.de");
+ let disposed=0,encoded;
+ ctx.createImageBitmap=async()=>({width:4000,height:2000,close(){disposed++}});
+ const ctx2d={drawImage(){},fillRect(){},beginPath(){},rect(){},fill(){},strokeRect(){}};
+ Object.assign(els.stage,{style:{},setPointerCapture(){}});
+ Object.assign(els.photo,{style:{},getContext:()=>ctx2d,setPointerCapture(){},
+   getBoundingClientRect:()=>({left:10,top:20,width:200,height:100})});
+ document.createElement=()=>({getContext:()=>({...ctx2d,drawImage:(img,...args)=>encoded=args}),
+   toBlob:cb=>cb({size:500})});
+ ctx.blobToDataUrl=async()=>"data:image/jpeg;base64,YQ==";
+ assert.equal(els.preview.checked,false);
+ els.preview.checked=true;els.preview.onchange();
+ const prior=tabs.length;
+ const pointer=(x,y)=>({pointerId:1,button:0,clientX:x,clientY:y});
+ ctx.navigator.clipboard.read=async()=>[{types:[png.type],getType:async()=>png}];
+ for(const start of [()=>els.file.onchange(),()=>events.paste(ev([png])),()=>events.drop(ev([png])),()=>els.clipboard.onclick()]){
+   await start();await tick();
+   assert.equal(els.editor.hidden,false);
+   assert.equal(els.size.textContent,"4000 × 2000 px");
+   els.stage.onpointerdown(pointer(120,90));els.stage.onpointerup(pointer(-3,-5));
+   assert.equal(els.size.textContent,"2200 × 1400 px");
+   els.reset.onclick();assert.equal(els.size.textContent,"4000 × 2000 px");
+   els.cancel.onclick();assert.equal(els.editor.hidden,true);
+   assert.equal(tabs.length,prior);
+ }
+ assert.equal(disposed,4);
+ await els.clipboard.onclick();
+ els.stage.onpointerdown(pointer(160,95));els.stage.onpointerup(pointer(60,45));
+ assert.equal(els.size.textContent,"2000 × 1000 px");
+ const draw=(a,b,c,d)=>{els.stage.onpointerdown(pointer(a,b));els.stage.onpointerup(pointer(c,d))};
+ draw(100,70,120,80);
+ assert.equal(els.size.textContent,"2000 × 1000 px");
+ draw(180,105,190,115);
+ assert.equal(els.size.textContent,"2200 × 1200 px");
+ draw(-20,35,110,90);
+ assert.equal(els.size.textContent,"2000 × 1100 px");
+ draw(-20,25,-10,100);
+ assert.equal(els.confirm.disabled,true);
+ await els.confirm.onclick();assert.equal(tabs.length,prior);
+ els.reset.onclick();
+ draw(60,45,61,46);
+ assert.equal(els.confirm.disabled,true);
+ events.paste(ev([png]));await tick();
+ assert.equal(disposed,5);assert.equal(els.size.textContent,"4000 × 2000 px");
+ assert.equal(els.confirm.disabled,false);
+ draw(160,95,60,45);
+ await Promise.all([els.confirm.onclick(),els.confirm.onclick()]);
+ assert.deepEqual(encoded,[1000,500,2000,1000,0,0,2000,1000]);
+ assert.equal(tabs.length,prior+1);
+ assert.equal(disposed,6);
+ console.log(lang,"preview/crop PASS");
  console.log(lang,"PASS");
 }
 async function routes(){

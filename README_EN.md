@@ -4,14 +4,22 @@
 
 A desktop Chrome and Edge extension that finds similar products with Amazon StyleSnap. Start from a webpage image, select a visible screen area, or use an image from the clipboard—without downloading it first.
 
-[![Version](https://img.shields.io/badge/version-3.4.1-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.5.0-blue)](https://github.com/yuzhuangnan/amazon-image-search/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-brightgreen)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
 
 > This extension is not an official Amazon product and is not sponsored or endorsed by Amazon. Amazon and StyleSnap are trademarks or service names of their respective owners.
 
 ## Quick start
 
-Open the toolbar popup and check the destination. Choose, drop or paste (Ctrl / ⌘ + V) one PNG, JPEG, WebP or GIF file up to 25 MB. The image is sent immediately to the selected Amazon site. Drop a file, not a URL.
+Open the toolbar popup and check the destination. Choose, drop or paste (Ctrl / ⌘ + V) one PNG, JPEG, WebP or GIF file up to 25 MB. By default, the image is sent immediately to the selected Amazon site. Drop a file, not a URL.
+
+### Search for one item in a photo
+
+1. Enable **Preview & crop** before choosing, dropping or pasting an image or using Clipboard search. The preview stays on your device.
+2. Drag to select, even from the gray margins. Drag inside to move or use a corner to resize. **Replace** or paste again to load another image and clear the selection.
+3. **Search selection** sends only the crop. If the selection is invalid or too small, draw again or choose **Reset** to restore the full image. **Cancel** sends nothing.
+
+Reopening the popup restores direct search. Webpage capture, context menus and shortcuts work as before.
 
 ## Features
 
@@ -45,7 +53,7 @@ Store installations update automatically after a new version is approved. To tes
 
 ## Install the release package
 
-1. [Download the v3.4.1 stable ZIP](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.4.1/amazon-image-search-v3.4.1-stable.zip).
+1. [Download the v3.5.0 stable ZIP](https://github.com/yuzhuangnan/amazon-image-search/releases/download/v3.5.0/amazon-image-search-v3.5.0-stable.zip).
 2. Extract the ZIP.
 3. Open `chrome://extensions/` in Chrome or `edge://extensions/` in Edge.
 4. Turn on **Developer mode**.

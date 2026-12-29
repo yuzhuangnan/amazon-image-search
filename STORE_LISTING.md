@@ -1,6 +1,6 @@
 # Chrome / Edge 插件商店上架资料（中英文）
 
-源码基线：V3.4.1。文档同步：2026-12-27。后台两种语言须分别保存；本文件不代表已发布。
+源码基线：V3.5.0。文档同步：2026-12-29。后台两种语言须分别保存；本文件不代表已发布。
 
 ## 简体中文 / Chinese (Simplified)
 
@@ -18,7 +18,7 @@
 
 主要功能：
 
-- 点击工具栏图标，选择、拖入或粘贴一张 PNG、JPEG、WebP 或 GIF 图片（不超过 25 MB），立即发送至所选站点；
+- 点击工具栏图标，选择、拖入或粘贴一张 PNG、JPEG、WebP 或 GIF 图片（不超过 25 MB），默认直接搜图。可先开启「预览与裁剪」，移动或缩放选区，确认后只发送选区；
 
 - 在允许扩展访问的普通网页图片上右键，选择“在 Amazon 找相似商品”；
 - 仅对 Amazon 图片 CDN 使用规范化原图网址搜索；
@@ -101,7 +101,7 @@ Find similar products without downloading the source image first.
 
 Main features:
 
-- Choose, drop or paste a single PNG, JPEG, WebP or GIF up to 25 MB in the toolbar popup to send it immediately to the selected Amazon site.
+- Choose, drop or paste a single PNG, JPEG, WebP or GIF up to 25 MB in the toolbar popup to search immediately by default. Enable Preview & crop first to move or resize a selection and send only the confirmed region.
 
 - Right-click an image on a regular webpage that allows extension access and choose “Find similar products on Amazon”.
 - Use a public image URL only when the image is hosted on an Amazon image CDN.

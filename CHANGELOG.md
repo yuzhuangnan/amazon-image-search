@@ -2,6 +2,24 @@
 
 本文件记录“图片找同款 for Amazon”的主要版本变化。完整提交历史可在 [GitHub Commits](https://github.com/yuzhuangnan/amazon-image-search/commits/main/) 查看。
 
+## 3.5.0
+
+### 简体中文
+
+- 弹窗默认仍为一键搜图。勾选「预览与裁剪」后，选择、拖入、粘贴或读取剪贴板图片可先在本地框选。确认后仅发送选区，取消不发送。未新增权限。
+
+- 支持从留白框选、拖动选区、四角缩放和粘贴换图。无效选区会阻止发送。
+- 手动安装：解压 **amazon-image-search-v3.5.0-stable.zip**，在扩展管理页开启开发者模式，加载包含 manifest.json 的文件夹。
+
+### English
+
+- One-click search remains the default. Enable Preview & crop in the popup to review a file, drop, paste or clipboard image locally. Confirm to send the selected region or cancel to send nothing. No new permissions.
+
+- Drag from the margins, move the selection, resize from corners or paste a replacement. Invalid crops block submission.
+- Manual install: extract **amazon-image-search-v3.5.0-stable.zip**, enable Developer mode and load the unpacked folder containing manifest.json.
+
+商店提交包 / Store submission: **amazon-image-search-v3.5.0-store.zip**.
+
 ## 3.4.1
 
 ### 简体中文
